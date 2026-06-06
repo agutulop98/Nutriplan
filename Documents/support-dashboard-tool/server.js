@@ -396,10 +396,16 @@ function buildCusSeverityClause(severity) {
 }
 
 async function countJiraResults(jql) {
-  // maxResults=1: Jira returns total in the response with minimal payload.
-  // maxResults=0 is rejected by Jira Cloud ("must be between 1 and 5000").
-  const data = await jiraSearch(jql, ['key'], 1);
-  return data.total;
+  // /rest/api/3/search/jql (cursor API) does not return `total`.
+  // Fetch with fields=key only (minimal payload) and paginate until done.
+  let total = 0;
+  let nextToken = '';
+  do {
+    const data = await jiraSearch(jql, ['key'], 500, nextToken);
+    total += data.issues.length;
+    nextToken = data.nextPageToken || '';
+  } while (nextToken);
+  return total;
 }
 
 async function runPagedSearch(storeName, jql, fields, page, pageSize, cachePrefix) {
@@ -865,20 +871,24 @@ app.get('/api/tickets/my', async (req, res) => {
   const userHeader = getUserEmail(req);
 
   if (!userHeader) {
-    return res.json({ items: [], page: 1, pageSize: 5, hasPrev: false, hasNext: false, user: '' });
+    return res.json({ items: [], page: 1, pageSize: 10, hasPrev: false, hasNext: false, user: '', stats: { criticalCount: 0, inProgressCount: 0 } });
   }
 
   try {
-    const jql = `${projectClause()} AND assignee = "${escapeJqlValue(userHeader)}" AND statusCategory != Done ORDER BY updated DESC`;
-    const result = await runPagedSearch(
-      'my',
-      jql,
-      ['summary', 'project', 'status', 'assignee', 'updated', 'created', 'priority'],
-      req.query.page,
-      req.query.pageSize,
-      'my'
-    );
-    res.json({ ...result, user: userHeader });
+    const baseJql = `${projectClause()} AND assignee = "${escapeJqlValue(userHeader)}" AND statusCategory != Done`;
+    const [result, criticalCount, inProgressCount] = await Promise.all([
+      runPagedSearch(
+        'my',
+        `${baseJql} ORDER BY updated DESC`,
+        ['summary', 'project', 'status', 'assignee', 'updated', 'created', 'priority'],
+        req.query.page,
+        req.query.pageSize,
+        'my'
+      ),
+      countJiraResults(`${baseJql} AND priority = Critical`),
+      countJiraResults(`${baseJql} AND status in ("In Progress", "In Review", "In Progreso")`),
+    ]);
+    res.json({ ...result, user: userHeader, stats: { criticalCount, inProgressCount } });
   } catch (err) {
     console.error('/api/tickets/my error', err.message);
     res.status(502).json({ error: err.message || 'Could not load my tickets.' });

@@ -152,6 +152,13 @@ To deploy a new version:
 
 See [`gitops-support-platform/config/tuplix/support-dashboard/readme`](https://bitbucket.tupl.com) for full version history (v1–v10).
 
+### v11 highlights
+- Browser notification banner: auto-prompt on first load if permission not yet granted
+- Auto-enable notifications if browser permission was already granted
+- Richer notifications: `[PROJECT] KEY` title + `[Priority] Summary` body; click opens ticket in Jira
+- CUS critical notifications stay on screen until dismissed (`requireInteraction: true`)
+- Collab section now also triggers notifications for new tickets
+
 ### v10 highlights
 - Take button: one-click self-assign via Keycloak identity → Jira accountId
 - CUS double grouping: cluster → alert type with severity summary

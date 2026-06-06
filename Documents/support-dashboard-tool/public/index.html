@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1216;
+      --surface: #161b22;
+      --surface-hover: #1c2128;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --accent-strong: #7cc0ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+      --blocked: #f85149;
+      --todo: #d29922;
+      --progress: #58a6ff;
+      --backlog: #8b949e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.8rem;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      margin: 0 0 1.25rem;
+      max-width: 980px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Countdown progress bar */
+    .countdown-wrap {
+      margin-bottom: 1.25rem;
+    }
+
+    .countdown-bar-track {
+      height: 3px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .countdown-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 1s linear;
+      width: 100%;
+    }
+
+    .countdown-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .filters-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.16);
+    }
+
+    .filter-card label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    select, input[type="checkbox"], input[type="text"], input[type="datetime-local"] {
+      font-family: inherit;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    input[type="text"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    input[type="datetime-local"] {
+      width: 100%;
+      padding: 0.55rem 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.93rem;
+      color-scheme: dark;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-height: 42px;
+      padding-top: 0.35rem;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.16);
+    }
+
+    section h2 {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      margin: 0 0 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section h2::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      flex-shrink: 0;
+    }
+
+    .h2-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-left: auto;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .hint {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      margin-top: 0.35rem;
+    }
+
+    .summary-grid,
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .summary-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1rem 1.05rem;
+    }
+
+    .summary-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .summary-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .summary-subvalue {
+      margin-top: 0.4rem;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.8rem 0.7rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    td {
+      font-size: 0.93rem;
+    }
+
+    td a {
+      color: var(--accent-strong);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    td a:hover {
+      text-decoration: underline;
+    }
+
+    /* Age-based row tinting */
+    tr.age-fresh td { background: rgba(63,185,80,0.05); }
+    tr.age-aging td { background: rgba(210,153,34,0.06); }
+    tr.age-stale td { background: rgba(248,81,73,0.07); }
+    tr.age-new td { background: rgba(88,166,255,0.07); }
+
+    /* Copy-to-clipboard key cell */
+    .key-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .copy-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s;
+      line-height: 1;
+    }
+
+    tr:hover .copy-btn {
+      opacity: 1;
+    }
+
+    .copy-btn:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .copy-btn.copied {
+      color: var(--success);
+      opacity: 1;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.26rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(88,166,255,0.12);
+      color: var(--accent);
+      border: 1px solid rgba(88,166,255,0.2);
+      white-space: nowrap;
+    }
+
+    .severity-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .severity-pill.critical {
+      color: #ffb3ad;
+      background: rgba(248,81,73,0.16);
+      border-color: rgba(248,81,73,0.28);
+    }
+
+    .severity-pill.warning {
+      color: var(--warning);
+      background: rgba(210,153,34,0.14);
+      border-color: rgba(210,153,34,0.25);
+    }
+
+    .severity-pill.info {
+      color: var(--accent);
+      background: rgba(88,166,255,0.14);
+      border-color: rgba(88,166,255,0.25);
+    }
+
+    .severity-pill.default {
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .status-pill.todo {
+      color: var(--todo);
+      background: rgba(210,153,34,0.14);
+      border-color: rgba(210,153,34,0.25);
+    }
+
+    .status-pill.progress {
+      color: var(--progress);
+      background: rgba(88,166,255,0.14);
+      border-color: rgba(88,166,255,0.25);
+    }
+
+    .status-pill.blocked {
+      color: var(--blocked);
+      background: rgba(248,81,73,0.14);
+      border-color: rgba(248,81,73,0.25);
+    }
+
+    .status-pill.backlog {
+      color: var(--backlog);
+      background: rgba(139,148,158,0.14);
+      border-color: rgba(139,148,158,0.25);
+    }
+
+    .status-pill.default {
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(88,166,255,0.12);
+      color: var(--accent);
+    }
+
+    .badge.success { background: rgba(63,185,80,0.14); color: var(--success); }
+    .badge.warning { background: rgba(210,153,34,0.14); color: var(--warning); }
+    .badge.error { background: rgba(248,81,73,0.14); color: var(--danger); }
+
+    /* "N new" pulsing badge */
+    .new-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: rgba(88,166,255,0.22);
+      color: var(--accent-strong);
+      border: 1px solid rgba(88,166,255,0.35);
+      animation: pulse-new 1.4s ease-in-out 3;
+    }
+
+    @keyframes pulse-new {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(88,166,255,0.4); }
+      50% { box-shadow: 0 0 0 5px rgba(88,166,255,0); }
+    }
+
+    .section-error {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: rgba(248,81,73,0.08);
+      border: 1px solid rgba(248,81,73,0.2);
+      color: var(--danger);
+      font-size: 0.88rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      border-radius: 10px;
+      font-family: inherit;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary {
+      padding: 0.8rem 1.4rem;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .btn-secondary {
+      padding: 0.8rem 1.2rem;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-icon {
+      padding: 0.55rem 0.9rem;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-icon:hover { color: var(--text); border-color: var(--accent); }
+    .btn-icon.active { color: var(--success); border-color: rgba(63,185,80,0.4); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.95rem;
+    }
+
+    .link-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      transition: 0.18s ease;
+    }
+
+    .link-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .link-card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: flex-start;
+      margin-bottom: 0.55rem;
+    }
+
+    .link-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .link-card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .empty-state {
+      padding: 1rem;
+      border: 1px dashed rgba(255,255,255,0.12);
+      border-radius: 10px;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.015);
+    }
+
+    .status-line {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .error-text {
+      color: var(--danger);
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .section-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+
+    .section-filter {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-filter input[type="text"] {
+      max-width: 220px;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.88rem;
+    }
+
+    .section-filter label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* My tickets in filter card */
+    .my-tickets-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 999px;
+      background: rgba(88,166,255,0.15);
+      color: var(--accent-strong);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-left: 0.5rem;
+      padding: 0 0.45rem;
+    }
+
+    /* Shift view datetime input row */
+    .shift-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .shift-controls label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .shift-controls input[type="datetime-local"] {
+      max-width: 220px;
+    }
+
+    .shift-quick-btns {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .shift-quick-btn {
+      padding: 0.35rem 0.7rem;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .shift-quick-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    /* CUS cluster group headers */
+    tr.cluster-group-header td {
+      background: rgba(88,166,255,0.07);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      padding: 0.5rem 0.7rem;
+      border-bottom: 1px solid rgba(88,166,255,0.18);
+    }
+
+    tr.cluster-group-header .cluster-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 999px;
+      background: rgba(88,166,255,0.18);
+      color: var(--accent-strong);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-left: 0.5rem;
+      padding: 0 0.45rem;
+    }
+
+    /* CUS alert-type sub-headers (within a cluster) */
+    tr.alert-type-subheader td {
+      background: rgba(255,255,255,0.018);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 0.28rem 0.7rem 0.28rem 1.4rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    tr.alert-type-subheader .alert-type-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.2rem;
+      height: 1.2rem;
+      border-radius: 999px;
+      background: rgba(139,148,158,0.18);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-left: 0.4rem;
+      padding: 0 0.35rem;
+    }
+
+    /* Take ticket button (shown on row hover) */
+    .take-btn {
+      background: none;
+      border: 1px solid rgba(63,185,80,0.3);
+      cursor: pointer;
+      color: var(--success);
+      font-size: 0.7rem;
+      padding: 0.08rem 0.38rem;
+      border-radius: 4px;
+      opacity: 0;
+      transition: opacity 0.15s, background 0.15s;
+      font-family: inherit;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:hover .take-btn { opacity: 1; }
+    .take-btn:hover { background: rgba(63,185,80,0.1); }
+    .take-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Cluster mute controls */
+    .mute-cluster-btn {
+      background: none;
+      border: 1px solid rgba(139,148,158,0.3);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-family: inherit;
+      font-weight: 700;
+      padding: 0.08rem 0.45rem;
+      margin-left: 0.65rem;
+      transition: border-color 0.15s, color 0.15s;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .mute-cluster-btn:hover { border-color: var(--accent); color: var(--text); }
+
+    .muted-cluster-badge {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 0.08rem 0.4rem;
+      border-radius: 4px;
+      background: rgba(139,148,158,0.1);
+      border: 1px solid rgba(139,148,158,0.2);
+      margin-left: 0.5rem;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 600;
+    }
+
+    .cus-sev-summary {
+      font-size: 0.82rem;
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--text-muted);
+      margin-left: 0.25rem;
+    }
+
+    .notif-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(88, 166, 255, 0.07);
+      border: 1px solid rgba(88, 166, 255, 0.28);
+      border-radius: 6px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
+      font-size: 0.875rem;
+    }
+    .notif-banner-text { flex: 1; color: var(--text-muted); }
+    .notif-banner-text strong { color: var(--accent); font-weight: 600; }
+    .btn-notif-enable {
+      background: var(--accent);
+      color: #0f1216;
+      border: none;
+      border-radius: 5px;
+      padding: 5px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn-notif-enable:hover { background: var(--accent-strong); }
+    .btn-notif-dismiss {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 4px;
+      line-height: 1;
+      font-family: inherit;
+    }
+    .btn-notif-dismiss:hover { color: var(--text); }
+
+    @media (max-width: 1200px) {
+      .filters-bar,
+      .summary-grid,
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-2,
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .filters-bar,
+      .summary-grid,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1 id="app-title">Support Dashboard</h1>
+    <p class="subtitle">
+      Main hub for live Jira activity, incoming tickets, assigned work, quick access links and secondary dashboards.
+    </p>
+
+    <div class="toolbar">
+      <button type="button" class="btn-secondary" id="refresh-btn">Refresh now</button>
+      <button type="button" class="btn-secondary" id="reset-filters-btn">Reset filters</button>
+      <span class="badge" id="refresh-state">Loading</span>
+      <span class="muted" id="last-refresh">Waiting for first refresh...</span>
+      <button type="button" class="btn-icon" id="notif-btn" title="Enable browser notifications" style="margin-left:auto;">🔔 Notifications</button>
+      <button type="button" class="btn-icon" id="sound-btn" title="Enable sound alerts for critical tickets">🔇 Sound</button>
+    </div>
+
+    <div class="countdown-wrap">
+      <div class="countdown-bar-track">
+        <div class="countdown-bar-fill" id="countdown-fill"></div>
+      </div>
+      <div class="countdown-label" id="countdown-label">Next refresh in —</div>
+    </div>
+
+    <div id="notif-banner" style="display:none;" class="notif-banner">
+      <span class="notif-banner-text"><strong>🔔 Notificaciones</strong> — Activa las notificaciones del navegador para recibir alertas de tickets nuevos aunque el dashboard esté minimizado.</span>
+      <button type="button" class="btn-notif-enable" id="notif-banner-enable">Activar</button>
+      <button type="button" class="btn-notif-dismiss" id="notif-banner-dismiss" title="Cerrar">✕</button>
+    </div>
+
+    <div class="filters-bar">
+      <div class="filter-card">
+        <label for="filter-project">Project</label>
+        <select id="filter-project">
+          <option value="">All projects</option>
+        </select>
+      </div>
+
+      <div class="filter-card">
+        <label for="filter-status">Status</label>
+        <select id="filter-status">
+          <option value="">All statuses</option>
+        </select>
+      </div>
+
+      <div class="filter-card">
+        <label>Incoming options</label>
+        <div class="checkbox-row">
+          <input type="checkbox" id="hide-cus-toggle" />
+          <span class="muted">Hide CUS in incoming</span>
+        </div>
+      </div>
+
+      <div class="filter-card">
+        <label for="cus-severity-filter">CUS severity</label>
+        <select id="cus-severity-filter">
+          <option value="">All severities</option>
+          <option value="critical">Critical only</option>
+          <option value="warning">Warning only</option>
+          <option value="info">Info only</option>
+          <option value="all-low">Warning + Info</option>
+        </select>
+      </div>
+
+    </div>
+
+    <section>
+      <h2>
+        Summary
+      </h2>
+      <div id="summary-error" class="section-error" style="display:none;"></div>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-label">Incoming non-CUS + critical CUS</div>
+          <div class="summary-value" id="summary-unassigned">-</div>
+          <div class="summary-subvalue">Open incoming tickets without assignee</div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-label">Team assigned</div>
+          <div class="summary-value" id="summary-assigned">-</div>
+          <div class="summary-subvalue">Currently owned and not done</div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-label">CUS critical unassigned</div>
+          <div class="summary-value" id="summary-cus">-</div>
+          <div class="summary-subvalue">CUS critical tickets waiting pickup</div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-label">L10 unassigned</div>
+          <div class="summary-value" id="summary-l10">-</div>
+          <div class="summary-subvalue">Level 1 Operations waiting pickup</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="my-tickets-section">
+      <h2>
+        My tickets
+        <div class="h2-badges">
+          <span id="my-tickets-count" class="my-tickets-count" style="display:none;"></span>
+        </div>
+      </h2>
+      <div id="my-tickets-error" class="section-error" style="display:none;"></div>
+      <div class="section-actions">
+        <div class="hint">Your open tickets across all projects.</div>
+        <a class="pill" id="my-tickets-open-jira" href="#" target="_blank" rel="noopener noreferrer">Open in Jira</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Summary</th>
+              <th>Project</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody id="my-tickets-body">
+            <tr><td colspan="6" class="muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Quick stats</h2>
+      <div id="stats-error" class="section-error" style="display:none;"></div>
+      <div class="stats-grid" id="project-stats-grid">
+        <div class="summary-card">
+          <div class="summary-label">Project stats</div>
+          <div class="summary-value">-</div>
+          <div class="summary-subvalue">Loading...</div>
+        </div>
+      </div>
+      <div class="stats-grid" id="status-stats-grid" style="margin-top:0.9rem;">
+        <div class="summary-card">
+          <div class="summary-label">Status stats</div>
+          <div class="summary-value">-</div>
+          <div class="summary-subvalue">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section>
+        <h2>
+          New unassigned tickets
+          <div class="h2-badges">
+            <span id="unassigned-new-badge" class="new-badge" style="display:none;"></span>
+          </div>
+        </h2>
+        <div id="unassigned-error" class="section-error" style="display:none;"></div>
+        <div class="section-actions">
+          <div class="hint">
+            These tickets disappear automatically when someone takes ownership or when they are closed.
+          </div>
+          <a class="pill" id="incoming-open-jira" href="#" target="_blank" rel="noopener noreferrer">Open in Jira</a>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Summary</th>
+                <th>Project</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="unassigned-body">
+              <tr>
+                <td colspan="6" class="muted">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hint" id="unassigned-pagination-info" style="margin-top: 0.9rem;">
+          Page 1
+        </div>
+        <div class="toolbar" id="unassigned-pagination">
+          <button type="button" class="btn-secondary" id="unassigned-prev">Previous</button>
+          <button type="button" class="btn-secondary" id="unassigned-next">Next</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Assigned tickets</h2>
+        <div id="assigned-error" class="section-error" style="display:none;"></div>
+        <div class="section-actions">
+          <div class="hint">
+            Open tickets already assigned. These disappear automatically once resolved.
+          </div>
+          <a class="pill" id="assigned-open-jira" href="#" target="_blank" rel="noopener noreferrer">Open in Jira</a>
+        </div>
+
+        <div class="section-filter">
+          <label for="filter-assignee">Filter assignee:</label>
+          <input type="text" id="filter-assignee" placeholder="name or email…" />
+          <button type="button" class="btn-icon" id="clear-assignee-btn">✕</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Summary</th>
+                <th>Project</th>
+                <th>Assignee</th>
+                <th>Status</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody id="assigned-body">
+              <tr>
+                <td colspan="6" class="muted">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hint" id="assigned-pagination-info" style="margin-top: 0.9rem;">
+          Page 1
+        </div>
+        <div class="toolbar" id="assigned-pagination">
+          <button type="button" class="btn-secondary" id="assigned-prev">Previous</button>
+          <button type="button" class="btn-secondary" id="assigned-next">Next</button>
+        </div>
+      </section>
+    </div>
+
+    <section>
+      <h2>
+        CUS tickets
+        <div class="h2-badges">
+          <span id="cus-all-severity-summary" class="cus-sev-summary"></span>
+          <span id="cus-all-new-badge" class="new-badge" style="display:none;"></span>
+        </div>
+      </h2>
+      <div id="cus-all-error" class="section-error" style="display:none;"></div>
+      <div class="section-actions">
+        <div class="hint">
+          Unassigned open CUS tickets. Disappear automatically when someone takes them or when closed.
+        </div>
+        <a class="pill" id="cus-all-open-jira" href="#" target="_blank" rel="noopener noreferrer">Open in Jira</a>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Alert</th>
+              <th>Sev</th>
+              <th>Status</th>
+              <th>Age</th>
+            </tr>
+          </thead>
+          <tbody id="cus-all-body">
+            <tr>
+              <td colspan="5" class="muted">Loading...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="hint" id="cus-all-pagination-info" style="margin-top: 0.9rem;">Page 1</div>
+      <div class="toolbar" id="cus-all-pagination">
+        <button type="button" class="btn-secondary" id="cus-all-prev">Previous</button>
+        <button type="button" class="btn-secondary" id="cus-all-next">Next</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Platform Ops Collaboration</h2>
+      <div id="collab-error" class="section-error" style="display:none;"></div>
+      <div class="section-actions">
+        <div class="hint">
+          Unassigned tickets with label <code style="font-size:0.8rem;color:var(--accent);">platform_ops_collaboration</code>. Disappear when someone takes them or when closed.
+        </div>
+        <a class="pill" id="collab-open-jira" href="#" target="_blank" rel="noopener noreferrer">Open in Jira</a>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Summary</th>
+              <th>Project</th>
+              <th>Assignee</th>
+              <th>Status</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody id="collab-body">
+            <tr>
+              <td colspan="6" class="muted">Loading...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="hint" id="collab-pagination-info" style="margin-top: 0.9rem;">Page 1</div>
+      <div class="toolbar" id="collab-pagination">
+        <button type="button" class="btn-secondary" id="collab-prev">Previous</button>
+        <button type="button" class="btn-secondary" id="collab-next">Next</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Shift view</h2>
+      <div id="shift-error" class="section-error" style="display:none;"></div>
+      <div class="shift-controls">
+        <label for="shift-since">Show tickets updated since:</label>
+        <input type="datetime-local" id="shift-since" />
+        <div class="shift-quick-btns">
+          <button type="button" class="shift-quick-btn" data-hours="1">1h</button>
+          <button type="button" class="shift-quick-btn" data-hours="4">4h</button>
+          <button type="button" class="shift-quick-btn" data-hours="8">8h</button>
+          <button type="button" class="shift-quick-btn" data-hours="24">24h</button>
+        </div>
+        <button type="button" class="btn-secondary" id="shift-load-btn" style="padding:0.55rem 1rem;">Load</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Summary</th>
+              <th>Project</th>
+              <th>Assignee</th>
+              <th>Status</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody id="shift-body">
+            <tr>
+              <td colspan="6" class="muted">Set a shift start time above and click Load.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="hint" id="shift-pagination-info" style="margin-top: 0.9rem;display:none;">Page 1</div>
+      <div class="toolbar" id="shift-pagination" style="display:none;">
+        <button type="button" class="btn-secondary" id="shift-prev">Previous</button>
+        <button type="button" class="btn-secondary" id="shift-next">Next</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Main dashboards</h2>
+      <div class="cards-grid" id="dashboards-grid">
+        <div class="empty-state">No dashboards configured yet.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Internal tools</h2>
+      <div class="cards-grid" id="tools-grid">
+        <div class="empty-state">No tools configured yet.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Quick access</h2>
+      <div class="cards-grid" id="quick-links-grid">
+        <div class="empty-state">No quick links configured yet.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Status</h2>
+      <div class="status-line">
+        <span class="badge" id="status-badge">Waiting</span>
+        <span class="muted" id="status-box">Preparing dashboard...</span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'support-dashboard-state-v5';
+
+    const appState = {
+      refreshIntervalMs: 60000,
+      filters: {
+        project: '',
+        status: '',
+        hideCus: true,
+        cusSeverity: '',
+        assignee: ''
+      },
+      unassigned: { page: 1, pageSize: 5 },
+      assigned: { page: 1, pageSize: 5 },
+      cusAll: { page: 1, pageSize: 10 },
+      collab: { page: 1, pageSize: 10 },
+      shift: { page: 1, pageSize: 10, since: '' },
+      notifications: false,
+      soundAlerts: false
+    };
+
+    // Track keys seen in unassigned for "new since last refresh" badge
+    let prevUnassignedKeys = new Set();
+    let isFirstLoad = true;
+    // Countdown state
+    let countdownEnd = 0;
+    let countdownTimer = null;
+
+    function loadStoredState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed?.filters) appState.filters = { ...appState.filters, ...parsed.filters };
+        if (parsed?.unassigned) appState.unassigned = { ...appState.unassigned, ...parsed.unassigned };
+        if (parsed?.assigned) appState.assigned = { ...appState.assigned, ...parsed.assigned };
+        if (parsed?.cusAll) appState.cusAll = { ...appState.cusAll, ...parsed.cusAll };
+        if (parsed?.collab) appState.collab = { ...appState.collab, ...parsed.collab };
+        if (parsed?.shift) appState.shift = { ...appState.shift, ...parsed.shift };
+        if (typeof parsed?.notifications === 'boolean') {
+          appState.notifications = parsed.notifications;
+        } else if ('Notification' in window && Notification.permission === 'granted') {
+          // Permission already granted but no explicit preference saved → auto-enable
+          appState.notifications = true;
+        }
+        if (typeof parsed?.soundAlerts === 'boolean') appState.soundAlerts = parsed.soundAlerts;
+      } catch {}
+    }
+
+    function saveStoredState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        filters: appState.filters,
+        unassigned: appState.unassigned,
+        assigned: appState.assigned,
+        cusAll: appState.cusAll,
+        collab: appState.collab,
+        shift: appState.shift,
+        notifications: appState.notifications,
+        soundAlerts: appState.soundAlerts
+      }));
+    }
+
+    function escapeHtml(value) {
+      const div = document.createElement('div');
+      div.textContent = value ?? '';
+      return div.innerHTML;
+    }
+
+    // ── Countdown bar ────────────────────────────────────────────────
+    function startCountdown() {
+      countdownEnd = Date.now() + appState.refreshIntervalMs;
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        const remaining = Math.max(0, countdownEnd - Date.now());
+        const pct = (remaining / appState.refreshIntervalMs) * 100;
+        const fill = document.getElementById('countdown-fill');
+        const label = document.getElementById('countdown-label');
+        if (fill) fill.style.width = pct + '%';
+        if (label) {
+          const sec = Math.ceil(remaining / 1000);
+          label.textContent = remaining > 0
+            ? `Next auto-refresh in ${sec}s`
+            : 'Refreshing…';
+        }
+        if (remaining <= 0) clearInterval(countdownTimer);
+      }, 1000);
+    }
+
+    // ── Age color class ──────────────────────────────────────────────
+    function ageClass(createdRaw) {
+      if (!createdRaw) return '';
+      const ageMs = Date.now() - new Date(createdRaw).getTime();
+      const h = ageMs / 3600000;
+      if (h < 4) return 'age-fresh';
+      if (h < 24) return '';
+      if (h < 72) return 'age-aging';
+      return 'age-stale';
+    }
+
+    // ── Copy to clipboard ────────────────────────────────────────────
+    function copyKey(btn, key) {
+      navigator.clipboard.writeText(key).then(() => {
+        btn.textContent = '✓';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = '⎘';
+          btn.classList.remove('copied');
+        }, 1500);
+      }).catch(() => {});
+    }
+
+    function keyCell(key, url) {
+      return `
+        <div class="key-cell">
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(key)}</a>
+          <button type="button" class="copy-btn" onclick="copyKey(this,'${escapeHtml(key)}')" title="Copy key">⎘</button>
+        </div>
+      `;
+    }
+
+    // ── Sound alerts ─────────────────────────────────────────────────
+    function updateSoundBtn() {
+      const btn = document.getElementById('sound-btn');
+      if (appState.soundAlerts) {
+        btn.textContent = '🔊 Sound ON';
+        btn.classList.add('active');
+      } else {
+        btn.textContent = '🔇 Sound';
+        btn.classList.remove('active');
+      }
+    }
+
+    function toggleSound() {
+      appState.soundAlerts = !appState.soundAlerts;
+      saveStoredState();
+      updateSoundBtn();
+      if (appState.soundAlerts) playAlertSound(440, 0.15); // confirm beep
+    }
+
+    function playAlertSound(freq = 880, duration = 0.35) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + duration);
+      } catch {}
+    }
+
+    function playCriticalAlert() {
+      // Two-tone alert: 880Hz then 1100Hz
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [[880, 0, 0.2], [1100, 0.25, 0.2]].forEach(([freq, start, dur]) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.28, ctx.currentTime + start);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+          osc.start(ctx.currentTime + start);
+          osc.stop(ctx.currentTime + start + dur);
+        });
+      } catch {}
+    }
+
+    // ── Age text ─────────────────────────────────────────────────────
+    function ageText(isoStr) {
+      if (!isoStr) return '';
+      const ms = Date.now() - new Date(isoStr).getTime();
+      if (ms < 0) return 'just now';
+      const minutes = Math.floor(ms / 60000);
+      if (minutes < 60) return `${minutes}m`;
+      const hours = Math.floor(ms / 3600000);
+      if (hours < 24) return `${hours}h ${Math.floor((ms % 3600000) / 60000)}m`;
+      const days = Math.floor(ms / 86400000);
+      return `${days}d ${Math.floor((ms % 86400000) / 3600000)}h`;
+    }
+
+    // ── Cluster mute ─────────────────────────────────────────────────
+    const MUTE_KEY = 'cus-muted-clusters';
+
+    function getMutedClusters() {
+      try { return JSON.parse(localStorage.getItem(MUTE_KEY) || '{}'); } catch { return {}; }
+    }
+
+    function saveMutedClusters(obj) {
+      localStorage.setItem(MUTE_KEY, JSON.stringify(obj));
+    }
+
+    function toggleMuteCluster(cluster) {
+      const muted = getMutedClusters();
+      if (muted[cluster] && Date.now() < muted[cluster]) {
+        delete muted[cluster];
+      } else {
+        muted[cluster] = Date.now() + 30 * 60 * 1000;
+      }
+      saveMutedClusters(muted);
+      loadCusAll();
+    }
+
+    // ── Take ticket ──────────────────────────────────────────────────
+    async function takeTicket(btn, key, reloadFn) {
+      btn.disabled = true;
+      btn.textContent = '…';
+      try {
+        const res = await fetch(`/api/tickets/${encodeURIComponent(key)}/assign`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        btn.textContent = '✓';
+        setTimeout(reloadFn, 600);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '!';
+        btn.style.color = '#ff6b6b';
+        btn.title = err.message;
+        setTimeout(() => { btn.textContent = 'Take'; btn.style.color = ''; btn.title = 'Assign to me'; }, 4000);
+      }
+    }
+
+    // ── CUS cluster extraction ────────────────────────────────────────
+    function extractCusCluster(summary) {
+      // Pattern: "Priority TYPE - cluster-name" or "Priority TYPE cluster-name["..."]"
+      const m1 = summary.match(/Priority\s+\w+\s+-\s+([\w][\w-]*)/i);
+      if (m1) return m1[1];
+      // Bracket pattern: mirror["cluster-name"] or just cluster-name["..."]
+      const m2 = summary.match(/\["([\w-]+)"/);
+      if (m2) return m2[1];
+      return 'Other';
+    }
+
+    function extractAlertType(summary) {
+      // [Prometheus]: AlertName or just AlertName
+      const m = summary.match(/\[Prometheus\]:\s*([\w]+)/i);
+      return m ? m[1] : null;
+    }
+
+    // ── Notifications ────────────────────────────────────────────────
+    function updateNotifBtn() {
+      const btn = document.getElementById('notif-btn');
+      if (!('Notification' in window)) {
+        btn.style.display = 'none';
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        btn.textContent = '🔕 Blocked';
+        btn.classList.remove('active');
+        return;
+      }
+      if (appState.notifications && Notification.permission === 'granted') {
+        btn.textContent = '🔔 Notifs ON';
+        btn.classList.add('active');
+      } else {
+        btn.textContent = '🔔 Notifications';
+        btn.classList.remove('active');
+      }
+    }
+
+    async function toggleNotifications() {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'denied') return;
+      if (Notification.permission !== 'granted') {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { updateNotifBtn(); updateNotifBanner(); return; }
+        // Permission just granted → auto-enable
+        appState.notifications = true;
+      } else {
+        appState.notifications = !appState.notifications;
+      }
+      saveStoredState();
+      updateNotifBtn();
+      updateNotifBanner();
+    }
+
+    function updateNotifBanner() {
+      const banner = document.getElementById('notif-banner');
+      if (!banner) return;
+      if (!('Notification' in window) || Notification.permission !== 'default') {
+        banner.style.display = 'none';
+        return;
+      }
+      const dismissed = localStorage.getItem('notif-banner-dismissed');
+      if (dismissed && (Date.now() - parseInt(dismissed, 10)) < 7 * 24 * 60 * 60 * 1000) {
+        banner.style.display = 'none';
+        return;
+      }
+      banner.style.display = '';
+    }
+
+    function notifyNewTickets(newItems, { sound = false, critical = false } = {}) {
+      if (sound && appState.soundAlerts) playCriticalAlert();
+      if (!appState.notifications || Notification.permission !== 'granted') return;
+      for (const item of newItems.slice(0, 3)) {
+        try {
+          const title = item.project ? `[${item.project}] ${item.key}` : `New ticket: ${item.key}`;
+          const bodyParts = [];
+          if (item.priority) bodyParts.push(`[${item.priority}]`);
+          if (item.summary) bodyParts.push(item.summary);
+          const n = new Notification(title, {
+            body: bodyParts.join(' ') || '',
+            tag: item.key,
+            requireInteraction: critical,
+          });
+          if (item.url) n.onclick = () => { window.focus(); window.open(item.url, '_blank'); };
+        } catch {}
+      }
+    }
+
+    // ── Refresh / status UI ──────────────────────────────────────────
+    function setRefreshUi(stateText, badgeClass = '') {
+      const badge = document.getElementById('refresh-state');
+      badge.textContent = stateText;
+      badge.className = badgeClass ? `badge ${badgeClass}` : 'badge';
+    }
+
+    function setStatusUi(text, badgeText = 'OK', badgeClass = '') {
+      const badge = document.getElementById('status-badge');
+      const box = document.getElementById('status-box');
+      badge.textContent = badgeText;
+      badge.className = badgeClass ? `badge ${badgeClass}` : 'badge';
+      box.textContent = text;
+    }
+
+    function setLastRefresh() {
+      document.getElementById('last-refresh').textContent =
+        'Last refresh: ' + new Date().toLocaleString();
+    }
+
+    function showSectionError(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = '';
+    }
+
+    function clearSectionError(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.display = 'none';
+      el.textContent = '';
+    }
+
+    // ── Renderers ────────────────────────────────────────────────────
+    function renderSummary(summary) {
+      document.getElementById('summary-unassigned').textContent = summary.unassignedTotal ?? '-';
+      document.getElementById('summary-assigned').textContent = summary.assignedTotal ?? '-';
+      document.getElementById('summary-cus').textContent = summary.cusUnassigned ?? '-';
+      document.getElementById('summary-l10').textContent = summary.l10Unassigned ?? '-';
+    }
+
+    function renderProjectStats(counts) {
+      const container = document.getElementById('project-stats-grid');
+      const entries = Object.entries(counts || {});
+      if (!entries.length) {
+        container.innerHTML = '<div class="empty-state">No project stats available.</div>';
+        return;
+      }
+      container.innerHTML = entries.map(([name, value]) => `
+        <div class="summary-card">
+          <div class="summary-label">${escapeHtml(name)}</div>
+          <div class="summary-value">${escapeHtml(value)}</div>
+          <div class="summary-subvalue">Open tickets in project</div>
+        </div>
+      `).join('');
+    }
+
+    function renderStatusStats(counts) {
+      const container = document.getElementById('status-stats-grid');
+      const entries = Object.entries(counts || {});
+      if (!entries.length) {
+        container.innerHTML = '<div class="empty-state">No status stats available.</div>';
+        return;
+      }
+      container.innerHTML = entries.map(([name, value]) => `
+        <div class="summary-card">
+          <div class="summary-label">${escapeHtml(name)}</div>
+          <div class="summary-value">${escapeHtml(value)}</div>
+          <div class="summary-subvalue">Open tickets with this status</div>
+        </div>
+      `).join('');
+    }
+
+    function renderLinks(containerId, items, pillText) {
+      const container = document.getElementById(containerId);
+      if (!items || !items.length) {
+        container.innerHTML = '<div class="empty-state">No items configured yet.</div>';
+        return;
+      }
+      container.innerHTML = items.map((item) => `
+        <a class="link-card" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="link-card-top">
+            <h3>${escapeHtml(item.title)}</h3>
+            <span class="pill">${escapeHtml(pillText)}</span>
+          </div>
+          <p>${escapeHtml(item.description || '')}</p>
+        </a>
+      `).join('');
+    }
+
+    function getStatusClass(status) {
+      const v = String(status || '').toLowerCase();
+      if (v === 'blocked') return 'blocked';
+      if (v === 'in progress') return 'progress';
+      if (v === 'to do') return 'todo';
+      if (v === 'backlog') return 'backlog';
+      return 'default';
+    }
+
+    function detectCusSeverity(summary) {
+      const v = String(summary || '').toLowerCase();
+      if (v.includes('warning priority')) return 'warning';
+      if (v.includes('info priority')) return 'info';
+      if (v.includes('critical priority')) return 'critical';
+      return 'default';
+    }
+
+    function renderUnassigned(items) {
+      const body = document.getElementById('unassigned-body');
+      if (!items || !items.length) {
+        body.innerHTML = `<tr><td colspan="6"><div class="empty-state">No unassigned tickets right now.</div></td></tr>`;
+        return;
+      }
+
+      // New-badge tracking
+      const currentKeys = new Set(items.map(i => i.key));
+      const newItems = isFirstLoad ? [] : items.filter(i => !prevUnassignedKeys.has(i.key));
+      const badge = document.getElementById('unassigned-new-badge');
+      if (newItems.length > 0 && !isFirstLoad) {
+        badge.textContent = `+${newItems.length} new`;
+        badge.style.display = '';
+        setTimeout(() => { badge.style.display = 'none'; }, 12000);
+        notifyNewTickets(newItems);
+      } else {
+        badge.style.display = 'none';
+      }
+      prevUnassignedKeys = currentKeys;
+
+      body.innerHTML = items.map((item) => {
+        const isNew = newItems.some(n => n.key === item.key);
+        const cls = isNew ? 'age-new' : ageClass(item.createdRaw);
+        return `
+          <tr class="${cls}">
+            <td class="nowrap">
+              <div class="key-cell">
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.key)}</a>
+                <button type="button" class="copy-btn" onclick="copyKey(this,'${escapeHtml(item.key)}')" title="Copy key">⎘</button>
+                <button type="button" class="take-btn" onclick="takeTicket(this,'${escapeHtml(item.key)}',loadUnassigned)" title="Assign to me">Take</button>
+              </div>
+            </td>
+            <td>${escapeHtml(item.summary)}</td>
+            <td><span class="pill">${escapeHtml(item.project)}</span></td>
+            <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
+            <td>${escapeHtml(item.priority || '-')}</td>
+            <td class="nowrap">${escapeHtml(item.created || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAssigned(items) {
+      const body = document.getElementById('assigned-body');
+      if (!items || !items.length) {
+        body.innerHTML = `<tr><td colspan="6"><div class="empty-state">No assigned tickets right now.</div></td></tr>`;
+        return;
+      }
+      body.innerHTML = items.map((item) => `
+        <tr class="${ageClass(item.createdRaw)}">
+          <td class="nowrap">${keyCell(item.key, item.url)}</td>
+          <td>${escapeHtml(item.summary)}</td>
+          <td><span class="pill">${escapeHtml(item.project)}</span></td>
+          <td>${escapeHtml(item.assignee || '-')}</td>
+          <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
+          <td class="nowrap">${escapeHtml(item.updated || '-')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCusAll(items) {
+      const body = document.getElementById('cus-all-body');
+      const sevEl = document.getElementById('cus-all-severity-summary');
+
+      if (!items || !items.length) {
+        body.innerHTML = `<tr><td colspan="5"><div class="empty-state">No open CUS tickets right now.</div></td></tr>`;
+        if (sevEl) sevEl.textContent = '';
+        return;
+      }
+
+      // New-badge and sound
+      const prevKeys = renderCusAll._prevKeys || new Set();
+      const newItems = isFirstLoad ? [] : items.filter(i => !prevKeys.has(i.key));
+      renderCusAll._prevKeys = new Set(items.map(i => i.key));
+      const badge = document.getElementById('cus-all-new-badge');
+      if (newItems.length > 0 && !isFirstLoad) {
+        badge.textContent = `+${newItems.length} new`;
+        badge.style.display = '';
+        setTimeout(() => { badge.style.display = 'none'; }, 12000);
+        const criticalNew = newItems.filter(i => (i.severity || detectCusSeverity(i.summary)) === 'critical');
+        if (criticalNew.length) notifyNewTickets(criticalNew, { sound: true, critical: true });
+        else if (newItems.length) notifyNewTickets(newItems);
+      } else {
+        badge.style.display = 'none';
+      }
+
+      // Severity summary in header
+      const critCount = items.filter(i => (i.severity || detectCusSeverity(i.summary)) === 'critical').length;
+      const warnCount = items.filter(i => (i.severity || detectCusSeverity(i.summary)) === 'warning').length;
+      const infoCount = items.filter(i => (i.severity || detectCusSeverity(i.summary)) === 'info').length;
+      if (sevEl) {
+        sevEl.innerHTML = `${items.length} — <span style="color:#ffb3ad">${critCount}C</span> · <span style="color:var(--warning)">${warnCount}W</span> · <span style="color:var(--accent)">${infoCount}I</span>`;
+      }
+
+      // Muted clusters
+      const muted = getMutedClusters();
+
+      // Group by cluster
+      const clusterGroups = new Map();
+      items.forEach(item => {
+        const cluster = extractCusCluster(item.summary);
+        if (!clusterGroups.has(cluster)) clusterGroups.set(cluster, []);
+        clusterGroups.get(cluster).push(item);
+      });
+
+      // Sort: clusters with new items first, then by count desc
+      const sortedClusters = [...clusterGroups.entries()].sort(([, aItems], [, bItems]) => {
+        const aHasNew = aItems.some(i => newItems.some(n => n.key === i.key));
+        const bHasNew = bItems.some(i => newItems.some(n => n.key === i.key));
+        if (aHasNew !== bHasNew) return aHasNew ? -1 : 1;
+        return bItems.length - aItems.length;
+      });
+
+      const rows = [];
+      sortedClusters.forEach(([cluster, clusterItems]) => {
+        const hasNew = clusterItems.some(i => newItems.some(n => n.key === i.key));
+        const muteExp = muted[cluster];
+        const isMuted = muteExp && Date.now() < muteExp;
+        const muteRemainingMins = isMuted ? Math.ceil((muteExp - Date.now()) / 60000) : 0;
+
+        rows.push(`
+          <tr class="cluster-group-header">
+            <td colspan="5">
+              ${escapeHtml(cluster)}
+              <span class="cluster-count">${clusterItems.length}</span>
+              ${hasNew && !isMuted ? `<span class="new-badge" style="margin-left:0.5rem;font-size:0.72rem;">new</span>` : ''}
+              ${isMuted ? `<span class="muted-cluster-badge">muted ${muteRemainingMins}m</span>` : ''}
+              <button type="button" class="mute-cluster-btn" data-cluster="${escapeHtml(cluster)}">${isMuted ? 'Unmute' : 'Mute 30m'}</button>
+            </td>
+          </tr>
+        `);
+
+        if (isMuted) return;
+
+        // Within cluster, group by alert type
+        const alertGroups = new Map();
+        clusterItems.forEach(item => {
+          const aType = extractAlertType(item.summary) || 'Other';
+          if (!alertGroups.has(aType)) alertGroups.set(aType, []);
+          alertGroups.get(aType).push(item);
+        });
+
+        const showSubheader = alertGroups.size > 1;
+
+        [...alertGroups.entries()].forEach(([alertType, alertItems]) => {
+          if (showSubheader) {
+            rows.push(`
+              <tr class="alert-type-subheader">
+                <td colspan="5">
+                  ${escapeHtml(alertType)}<span class="alert-type-count">${alertItems.length}</span>
+                </td>
+              </tr>
+            `);
+          }
+
+          alertItems.forEach(item => {
+            const severity = item.severity || detectCusSeverity(item.summary);
+            const severityLabel = severity === 'critical' ? 'C' : severity === 'warning' ? 'W' : severity === 'info' ? 'I' : '-';
+            const isNew = newItems.some(n => n.key === item.key);
+            const cls = isNew ? 'age-new' : ageClass(item.createdRaw);
+
+            const aType = extractAlertType(item.summary);
+            let displaySummary;
+            if (aType) {
+              const rest = item.summary
+                .replace(/\[Prometheus\]:\s*/i, '')
+                .replace(aType, '')
+                .replace(/^[\s\-–]+/, '')
+                .substring(0, 90);
+              displaySummary = showSubheader
+                ? `<span style="color:var(--text-muted)">${escapeHtml(rest || aType)}</span>`
+                : `<span style="font-weight:700;color:var(--text)">${escapeHtml(aType)}</span><span style="color:var(--text-muted)"> — ${escapeHtml(rest)}</span>`;
+            } else {
+              displaySummary = escapeHtml(item.summary.substring(0, 100));
+            }
+
+            rows.push(`
+              <tr class="${cls}">
+                <td class="nowrap">
+                  <div class="key-cell">
+                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.key)}</a>
+                    <button type="button" class="copy-btn" onclick="copyKey(this,'${escapeHtml(item.key)}')" title="Copy key">⎘</button>
+                    <button type="button" class="take-btn" onclick="takeTicket(this,'${escapeHtml(item.key)}',loadCusAll)" title="Assign to me">Take</button>
+                  </div>
+                </td>
+                <td>${displaySummary}</td>
+                <td><span class="severity-pill ${severity}" title="${escapeHtml(severity)}">${escapeHtml(severityLabel)}</span></td>
+                <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
+                <td class="nowrap" style="color:var(--text-muted);font-size:0.86rem;">${escapeHtml(ageText(item.createdRaw))}</td>
+              </tr>
+            `);
+          });
+        });
+      });
+
+      body.innerHTML = rows.join('');
+    }
+
+    function renderCollab(items) {
+      const prevKeys = renderCollab._prevKeys || new Set();
+      const newItems = isFirstLoad ? [] : (items || []).filter(i => !prevKeys.has(i.key));
+      renderCollab._prevKeys = new Set((items || []).map(i => i.key));
+      if (newItems.length > 0 && !isFirstLoad) notifyNewTickets(newItems);
+
+      const body = document.getElementById('collab-body');
+      if (!items || !items.length) {
+        body.innerHTML = `<tr><td colspan="6"><div class="empty-state">No platform_ops_collaboration tickets right now.</div></td></tr>`;
+        return;
+      }
+      body.innerHTML = items.map((item) => `
+        <tr class="${ageClass(item.createdRaw)}">
+          <td class="nowrap">${keyCell(item.key, item.url)}</td>
+          <td>${escapeHtml(item.summary)}</td>
+          <td><span class="pill">${escapeHtml(item.project)}</span></td>
+          <td>${escapeHtml(item.assignee || '—')}</td>
+          <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
+          <td class="nowrap">${escapeHtml(item.created || '-')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderShift(items, page, hasPrev, hasNext) {
+      const body = document.getElementById('shift-body');
+      document.getElementById('shift-pagination').style.display = '';
+      document.getElementById('shift-pagination-info').style.display = '';
+      document.getElementById('shift-pagination-info').textContent = `Page ${page}`;
+      document.getElementById('shift-prev').disabled = !hasPrev;
+      document.getElementById('shift-next').disabled = !hasNext;
+
+      if (!items || !items.length) {
+        body.innerHTML = `<tr><td colspan="6"><div class="empty-state">No tickets updated since that time.</div></td></tr>`;
+        return;
+      }
+      body.innerHTML = items.map((item) => `
+        <tr class="${ageClass(item.updatedRaw)}">
+          <td class="nowrap">${keyCell(item.key, item.url)}</td>
+          <td>${escapeHtml(item.summary)}</td>
+          <td><span class="pill">${escapeHtml(item.project)}</span></td>
+          <td>${escapeHtml(item.assignee || '-')}</td>
+          <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
+          <td class="nowrap">${escapeHtml(item.updated || '-')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMyTickets(data) {
+      const body = document.getElementById('my-tickets-body');
+      const countEl = document.getElementById('my-tickets-count');
+      const section = document.getElementById('my-tickets-section');
+      if (!data.user) {
+        body.innerHTML = `<tr><td colspan="6"><div class="empty-state">Available after OIDC login.</div></td></tr>`;
+        countEl.style.display = 'none';
+        return;
+      }
+      if (!data.items || !data.items.length) {
+        body.innerHTML = `<tr><td colspan="6"><div class="empty-state">No open tickets assigned to you.</div></td></tr>`;
+        countEl.style.display = 'none';
+        return;
+      }
+
+      countEl.textContent = data.items.length;
+      countEl.style.display = '';
+
+      const base = (appState._jiraBaseUrl || '').replace(/\/$/, '');
+      const jql = `assignee = "${data.user}" AND statusCategory != Done ORDER BY updated DESC`;
+      const jiraLink = document.getElementById('my-tickets-open-jira');
+      if (jiraLink && base) jiraLink.href = `${base}/issues/?jql=${encodeURIComponent(jql)}`;
+
+      body.innerHTML = data.items.map(item => `
+        <tr>
+          <td class="nowrap">
+            <div class="key-cell">
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.key)}</a>
+              <button type="button" class="copy-btn" onclick="copyKey(this,'${escapeHtml(item.key)}')" title="Copy key">⎘</button>
+            </div>
+          </td>
+          <td>${escapeHtml(item.summary)}</td>
+          <td><span class="pill">${escapeHtml(item.project)}</span></td>
+          <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
+          <td>${escapeHtml(item.priority || '-')}</td>
+          <td class="nowrap" style="color:var(--text-muted);font-size:0.86rem;">${escapeHtml(item.updated || '-')}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ── Fetch helpers ────────────────────────────────────────────────
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed for ${url}`);
+      return data;
+    }
+
+    function buildQuery(params) {
+      const url = new URLSearchParams();
+      Object.entries(params).forEach(([key, value]) => {
+        if (value === '' || value === null || value === undefined || value === false) return;
+        url.set(key, String(value));
+      });
+      return url.toString();
+    }
+
+    function applyFiltersToUi(config) {
+      document.getElementById('filter-project').innerHTML =
+        `<option value="">All projects</option>` +
+        (config.projectKeys || []).map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      document.getElementById('filter-status').innerHTML =
+        `<option value="">All statuses</option>` +
+        (config.availableStatuses || []).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      document.getElementById('filter-project').value = appState.filters.project;
+      document.getElementById('filter-status').value = appState.filters.status;
+      document.getElementById('hide-cus-toggle').checked = !!appState.filters.hideCus;
+      document.getElementById('cus-severity-filter').value = appState.filters.cusSeverity || '';
+      document.getElementById('filter-assignee').value = appState.filters.assignee || '';
+      if (appState.shift.since) document.getElementById('shift-since').value = appState.shift.since;
+    }
+
+    function syncFiltersFromUi(resetPages = false) {
+      appState.filters.project = document.getElementById('filter-project').value;
+      appState.filters.status = document.getElementById('filter-status').value;
+      appState.filters.hideCus = document.getElementById('hide-cus-toggle').checked;
+      appState.filters.cusSeverity = document.getElementById('cus-severity-filter').value;
+      appState.filters.assignee = document.getElementById('filter-assignee').value.trim();
+      if (resetPages) {
+        appState.unassigned.page = 1;
+        appState.assigned.page = 1;
+        appState.cusAll.page = 1;
+        appState.collab.page = 1;
+      }
+      saveStoredState();
+    }
+
+    function updateJiraLinks(meta) {
+      const base = meta.jiraBaseUrl || '';
+      appState._jiraBaseUrl = base;
+      const incomingNonCus = [
+        'project in ("L10","SUP","CS")',
+        'assignee is EMPTY',
+        'statusCategory != Done',
+        'status NOT IN ("AdminTask","Planned")',
+        appState.filters.project ? `project = "${appState.filters.project}"` : '',
+        appState.filters.status ? `status = "${appState.filters.status}"` : ''
+      ].filter(Boolean).join(' AND ');
+
+      const incomingCusCritical = appState.filters.hideCus ? '' : [
+        'project = "CUS"',
+        'assignee is EMPTY',
+        'statusCategory != Done',
+        'description ~ "\\"critical Priority\\""',
+        appState.filters.project ? `project = "${appState.filters.project}"` : '',
+        appState.filters.status ? `status = "${appState.filters.status}"` : ''
+      ].filter(Boolean).join(' AND ');
+
+      const incomingJql = incomingCusCritical
+        ? `((${incomingNonCus}) OR (${incomingCusCritical}))`
+        : `(${incomingNonCus})`;
+
+      const assignedJql = [
+        'project in ("' + (meta.projectKeys || []).join('","') + '")',
+        'assignee is not EMPTY',
+        'statusCategory != Done',
+        appState.filters.assignee ? `assignee = "${appState.filters.assignee}"` : '',
+        appState.filters.project ? `project = "${appState.filters.project}"` : '',
+        appState.filters.status ? `status = "${appState.filters.status}"` : ''
+      ].filter(Boolean).join(' AND ');
+
+      const cusAllJql = [
+        'project = "CUS"',
+        'assignee is EMPTY',
+        'statusCategory != Done',
+        appState.filters.status ? `status = "${appState.filters.status}"` : ''
+      ].filter(Boolean).join(' AND ');
+
+      const collabJql = [
+        'labels = "platform_ops_collaboration"',
+        'assignee is EMPTY',
+        'statusCategory != Done',
+        appState.filters.status ? `status = "${appState.filters.status}"` : ''
+      ].filter(Boolean).join(' AND ');
+
+      document.getElementById('incoming-open-jira').href =
+        `${base}/issues/?jql=${encodeURIComponent(incomingJql)}`;
+      document.getElementById('assigned-open-jira').href =
+        `${base}/issues/?jql=${encodeURIComponent(assignedJql)}`;
+      document.getElementById('cus-all-open-jira').href =
+        `${base}/issues/?jql=${encodeURIComponent(cusAllJql)}`;
+      document.getElementById('collab-open-jira').href =
+        `${base}/issues/?jql=${encodeURIComponent(collabJql)}`;
+    }
+
+    // ── Selective section loaders ────────────────────────────────────
+    async function loadSummary() {
+      clearSectionError('summary-error');
+      try {
+        const summary = await fetchJson('/api/summary');
+        renderSummary(summary);
+      } catch (err) {
+        showSectionError('summary-error', 'Summary failed: ' + (err.message || 'error'));
+      }
+    }
+
+    async function loadStats() {
+      clearSectionError('stats-error');
+      try {
+        const [projectStats, statusStats] = await Promise.all([
+          fetchJson('/api/stats/projects'),
+          fetchJson('/api/stats/statuses')
+        ]);
+        renderProjectStats(projectStats.counts || {});
+        renderStatusStats(statusStats.counts || {});
+      } catch (err) {
+        showSectionError('stats-error', 'Stats failed: ' + (err.message || 'error'));
+      }
+    }
+
+    async function loadUnassigned() {
+      clearSectionError('unassigned-error');
+      try {
+        const q = buildQuery({
+          page: appState.unassigned.page,
+          pageSize: appState.unassigned.pageSize,
+          project: appState.filters.project,
+          status: appState.filters.status,
+          hideCus: appState.filters.hideCus || undefined
+        });
+        const data = await fetchJson(`/api/tickets/unassigned?${q}`);
+        renderUnassigned(data.items || []);
+        appState.unassigned.page = data.page ?? appState.unassigned.page;
+        appState.unassigned.pageSize = data.pageSize ?? appState.unassigned.pageSize;
+        document.getElementById('unassigned-pagination-info').textContent = `Page ${appState.unassigned.page}`;
+        document.getElementById('unassigned-prev').disabled = !data.hasPrev;
+        document.getElementById('unassigned-next').disabled = !data.hasNext;
+      } catch (err) {
+        clearSectionError('unassigned-error');
+        showSectionError('unassigned-error', 'Unassigned tickets failed: ' + (err.message || 'error'));
+      }
+    }
+
+    async function loadAssigned() {
+      clearSectionError('assigned-error');
+      try {
+        const q = buildQuery({
+          page: appState.assigned.page,
+          pageSize: appState.assigned.pageSize,
+          project: appState.filters.project,
+          status: appState.filters.status,
+          assignee: appState.filters.assignee
+        });
+        const data = await fetchJson(`/api/tickets/assigned?${q}`);
+        renderAssigned(data.items || []);
+        appState.assigned.page = data.page ?? appState.assigned.page;
+        appState.assigned.pageSize = data.pageSize ?? appState.assigned.pageSize;
+        document.getElementById('assigned-pagination-info').textContent = `Page ${appState.assigned.page}`;
+        document.getElementById('assigned-prev').disabled = !data.hasPrev;
+        document.getElementById('assigned-next').disabled = !data.hasNext;
+      } catch (err) {
+        showSectionError('assigned-error', 'Assigned tickets failed: ' + (err.message || 'error'));
+      }
+    }
+
+    async function loadCusAll() {
+      clearSectionError('cus-all-error');
+      try {
+        const q = buildQuery({
+          page: appState.cusAll.page,
+          pageSize: appState.cusAll.pageSize,
+          status: appState.filters.status
+        });
+        const data = await fetchJson(`/api/tickets/cus-all?${q}`);
+        // Client-side severity filter (fast, no extra server round-trip)
+        let items = data.items || [];
+        if (appState.filters.cusSeverity) {
+          items = items.filter(i => {
+            const sev = i.severity || detectCusSeverity(i.summary);
+            if (appState.filters.cusSeverity === 'all-low') return sev === 'warning' || sev === 'info';
+            return sev === appState.filters.cusSeverity;
+          });
+        }
+        renderCusAll(items);
+        appState.cusAll.page = data.page ?? appState.cusAll.page;
+        appState.cusAll.pageSize = data.pageSize ?? appState.cusAll.pageSize;
+        document.getElementById('cus-all-pagination-info').textContent = `Page ${appState.cusAll.page}`;
+        document.getElementById('cus-all-prev').disabled = !data.hasPrev;
+        document.getElementById('cus-all-next').disabled = !data.hasNext;
+      } catch (err) {
+        showSectionError('cus-all-error', 'CUS tickets failed: ' + (err.message || 'error'));
+      }
+    }
+
+    async function loadCollab() {
+      clearSectionError('collab-error');
+      try {
+        const q = buildQuery({
+          page: appState.collab.page,
+          pageSize: appState.collab.pageSize,
+          status: appState.filters.status
+        });
+        const data = await fetchJson(`/api/tickets/collab?${q}`);
+        renderCollab(data.items || []);
+        appState.collab.page = data.page ?? appState.collab.page;
+        appState.collab.pageSize = data.pageSize ?? appState.collab.pageSize;
+        document.getElementById('collab-pagination-info').textContent = `Page ${appState.collab.page}`;
+        document.getElementById('collab-prev').disabled = !data.hasPrev;
+        document.getElementById('collab-next').disabled = !data.hasNext;
+      } catch (err) {
+        showSectionError('collab-error', 'Collaboration tickets failed: ' + (err.message || 'error'));
+      }
+    }
+
+    async function loadMyTickets() {
+      clearSectionError('my-tickets-error');
+      try {
+        const data = await fetchJson('/api/tickets/my?pageSize=20');
+        renderMyTickets(data);
+      } catch (err) {
+        showSectionError('my-tickets-error', 'My tickets failed: ' + (err.message || 'error'));
+        document.getElementById('my-tickets-body').innerHTML =
+          `<tr><td colspan="6"><div class="empty-state">Could not load.</div></td></tr>`;
+      }
+    }
+
+    async function loadShiftView() {
+      const since = appState.shift.since;
+      if (!since) return;
+      clearSectionError('shift-error');
+      try {
+        const q = buildQuery({ since, page: appState.shift.page, pageSize: appState.shift.pageSize });
+        const data = await fetchJson(`/api/tickets/shift?${q}`);
+        renderShift(data.items || [], data.page || 1, data.hasPrev, data.hasNext);
+        appState.shift.page = data.page ?? appState.shift.page;
+      } catch (err) {
+        showSectionError('shift-error', 'Shift view failed: ' + (err.message || 'error'));
+      }
+    }
+
+    // ── Main load ────────────────────────────────────────────────────
+    let isRefreshing = false;
+
+    async function loadDashboard() {
+      if (isRefreshing) return;
+      isRefreshing = true;
+      setRefreshUi('Refreshing');
+      document.getElementById('refresh-btn').disabled = true;
+
+      try {
+        const config = await fetchJson('/api/config');
+        document.getElementById('app-title').textContent = config.appTitle || 'Support Dashboard';
+        appState.refreshIntervalMs = config.refreshIntervalMs || 60000;
+        applyFiltersToUi(config);
+        renderLinks('dashboards-grid', config.dashboards || [], 'Dashboard');
+        renderLinks('tools-grid', config.tools || [], 'Tool');
+        renderLinks('quick-links-grid', config.quickLinks || [], 'Shortcut');
+
+        const meta = await fetchJson('/api/meta');
+        updateJiraLinks(meta);
+
+        // All sections load independently — one failure doesn't block others
+        await Promise.allSettled([
+          loadSummary(),
+          loadStats(),
+          loadUnassigned(),
+          loadAssigned(),
+          loadCusAll(),
+          loadCollab(),
+          loadMyTickets(),
+          loadShiftView()
+        ]);
+
+        const projects = Array.isArray(config.projectKeys) ? config.projectKeys.join(', ') : '-';
+        setStatusUi(`Projects loaded: ${projects}. Auto refresh active.`, 'Healthy', 'success');
+        setRefreshUi('Updated', 'success');
+        setLastRefresh();
+        startCountdown();
+        saveStoredState();
+        isFirstLoad = false;
+      } catch (err) {
+        setStatusUi(err.message || 'Could not load config.', 'Error', 'error');
+        setRefreshUi('Failed', 'error');
+        document.getElementById('last-refresh').innerHTML = '<span class="error-text">Last refresh failed.</span>';
+      } finally {
+        document.getElementById('refresh-btn').disabled = false;
+        isRefreshing = false;
+      }
+    }
+
+    // ── SSE connection ───────────────────────────────────────────────
+    function connectSse() {
+      if (!window.EventSource) return;
+      const es = new EventSource('/api/events');
+      es.addEventListener('refresh', () => {
+        if (!isRefreshing) loadDashboard();
+      });
+      es.addEventListener('error', () => {
+        // SSE error — close and let setInterval be the driver
+        es.close();
+        setTimeout(connectSse, 60000);
+      });
+    }
+
+    // ── Init ─────────────────────────────────────────────────────────
+    loadStoredState();
+    updateNotifBtn();
+    updateSoundBtn();
+    updateNotifBanner();
+
+    // Restore shift since input
+    if (appState.shift.since) {
+      document.getElementById('shift-since').value = appState.shift.since;
+    }
+
+    // Toolbar
+    document.getElementById('refresh-btn').addEventListener('click', loadDashboard);
+    document.getElementById('notif-btn').addEventListener('click', toggleNotifications);
+    document.getElementById('sound-btn').addEventListener('click', toggleSound);
+
+    // Notification banner
+    document.getElementById('notif-banner-enable').addEventListener('click', async () => {
+      await toggleNotifications();
+    });
+    document.getElementById('notif-banner-dismiss').addEventListener('click', () => {
+      localStorage.setItem('notif-banner-dismissed', String(Date.now()));
+      document.getElementById('notif-banner').style.display = 'none';
+    });
+
+    document.getElementById('reset-filters-btn').addEventListener('click', async () => {
+      appState.filters = { project: '', status: '', hideCus: true, cusSeverity: '', assignee: '' };
+      appState.unassigned.page = 1;
+      appState.assigned.page = 1;
+      appState.cusAll.page = 1;
+      appState.collab.page = 1;
+      document.getElementById('filter-assignee').value = '';
+      document.getElementById('cus-severity-filter').value = '';
+      saveStoredState();
+      await loadDashboard();
+    });
+
+    // Filter listeners
+    document.getElementById('filter-project').addEventListener('change', async () => {
+      syncFiltersFromUi(true); await loadDashboard();
+    });
+    document.getElementById('filter-status').addEventListener('change', async () => {
+      syncFiltersFromUi(true); await loadDashboard();
+    });
+    document.getElementById('hide-cus-toggle').addEventListener('change', async () => {
+      syncFiltersFromUi(true); await loadDashboard();
+    });
+    document.getElementById('cus-severity-filter').addEventListener('change', async () => {
+      syncFiltersFromUi(false);
+      appState.cusAll.page = 1;
+      await loadCusAll();
+    });
+
+    // Assignee filter (debounced)
+    let assigneeDebounce = null;
+    document.getElementById('filter-assignee').addEventListener('input', () => {
+      clearTimeout(assigneeDebounce);
+      assigneeDebounce = setTimeout(() => {
+        syncFiltersFromUi(true);
+        loadAssigned();
+      }, 600);
+    });
+    document.getElementById('clear-assignee-btn').addEventListener('click', async () => {
+      document.getElementById('filter-assignee').value = '';
+      appState.filters.assignee = '';
+      appState.assigned.page = 1;
+      saveStoredState();
+      await loadAssigned();
+    });
+
+    // Pagination — unassigned
+    document.getElementById('unassigned-prev').addEventListener('click', async () => {
+      if (appState.unassigned.page <= 1) return;
+      appState.unassigned.page -= 1;
+      saveStoredState();
+      await loadUnassigned();
+    });
+    document.getElementById('unassigned-next').addEventListener('click', async () => {
+      appState.unassigned.page += 1;
+      saveStoredState();
+      await loadUnassigned();
+    });
+
+    // Pagination — assigned
+    document.getElementById('assigned-prev').addEventListener('click', async () => {
+      if (appState.assigned.page <= 1) return;
+      appState.assigned.page -= 1;
+      saveStoredState();
+      await loadAssigned();
+    });
+    document.getElementById('assigned-next').addEventListener('click', async () => {
+      appState.assigned.page += 1;
+      saveStoredState();
+      await loadAssigned();
+    });
+
+    // Pagination — CUS all
+    document.getElementById('cus-all-prev').addEventListener('click', async () => {
+      if (appState.cusAll.page <= 1) return;
+      appState.cusAll.page -= 1;
+      saveStoredState();
+      await loadCusAll();
+    });
+    document.getElementById('cus-all-next').addEventListener('click', async () => {
+      appState.cusAll.page += 1;
+      saveStoredState();
+      await loadCusAll();
+    });
+
+    // Pagination — collab
+    document.getElementById('collab-prev').addEventListener('click', async () => {
+      if (appState.collab.page <= 1) return;
+      appState.collab.page -= 1;
+      saveStoredState();
+      await loadCollab();
+    });
+    document.getElementById('collab-next').addEventListener('click', async () => {
+      appState.collab.page += 1;
+      saveStoredState();
+      await loadCollab();
+    });
+
+    // Shift view
+    document.getElementById('shift-load-btn').addEventListener('click', async () => {
+      const since = document.getElementById('shift-since').value;
+      if (!since) return;
+      appState.shift.since = since;
+      appState.shift.page = 1;
+      saveStoredState();
+      await loadShiftView();
+    });
+    document.getElementById('shift-prev').addEventListener('click', async () => {
+      if (appState.shift.page <= 1) return;
+      appState.shift.page -= 1;
+      await loadShiftView();
+    });
+    document.getElementById('shift-next').addEventListener('click', async () => {
+      appState.shift.page += 1;
+      await loadShiftView();
+    });
+
+    // Shift quick buttons (1h, 4h, 8h, 24h)
+    document.querySelectorAll('.shift-quick-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const hours = parseInt(btn.dataset.hours, 10);
+        const since = new Date(Date.now() - hours * 3600000);
+        // datetime-local format: YYYY-MM-DDTHH:mm
+        const pad = n => String(n).padStart(2, '0');
+        const sinceStr = `${since.getFullYear()}-${pad(since.getMonth()+1)}-${pad(since.getDate())}T${pad(since.getHours())}:${pad(since.getMinutes())}`;
+        document.getElementById('shift-since').value = sinceStr;
+        appState.shift.since = sinceStr;
+        appState.shift.page = 1;
+        saveStoredState();
+        await loadShiftView();
+      });
+    });
+
+    // Event delegation — CUS section (mute only; take uses inline onclick)
+    document.getElementById('cus-all-body').addEventListener('click', e => {
+      const muteBtn = e.target.closest('.mute-cluster-btn');
+      if (muteBtn) { toggleMuteCluster(muteBtn.dataset.cluster); return; }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      switch (e.key) {
+        case 'r': if (!isRefreshing) loadDashboard(); break;
+        case 's': toggleSound(); break;
+        case 'n': toggleNotifications(); break;
+        case '1': document.querySelector('section')?.scrollIntoView({ behavior: 'smooth' }); break;
+        case '2': document.querySelectorAll('section')[1]?.scrollIntoView({ behavior: 'smooth' }); break;
+        case '3': document.querySelectorAll('section')[2]?.scrollIntoView({ behavior: 'smooth' }); break;
+        case '4': document.querySelectorAll('section')[3]?.scrollIntoView({ behavior: 'smooth' }); break;
+        case '5': document.querySelectorAll('section')[4]?.scrollIntoView({ behavior: 'smooth' }); break;
+      }
+    });
+
+    // Auto refresh via setInterval (fallback if SSE unavailable)
+    setInterval(() => {
+      if (!isRefreshing) loadDashboard();
+    }, appState.refreshIntervalMs || 60000);
+
+    // Fast refresh — CUS every 20s, unassigned every 30s
+    setInterval(() => { if (!isRefreshing) loadCusAll(); }, 20000);
+    setInterval(() => { if (!isRefreshing) loadUnassigned(); }, 30000);
+
+    // Start
+    connectSse();
+    loadDashboard();
+  </script>
+</body>
+</html>

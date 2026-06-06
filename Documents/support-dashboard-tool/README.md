@@ -152,6 +152,13 @@ To deploy a new version:
 
 See [`gitops-support-platform/config/tuplix/support-dashboard/readme`](https://bitbucket.tupl.com) for full version history (v1–v13).
 
+### v23 highlights
+- **[RESOLVED] filtered from CUS**: server-side `AND NOT summary ~ "[RESOLVED]"` added to both the CUS section JQL and the Summary "CUS critical" count — resolved alerts no longer pollute either view.
+- **CUS clusters sorted by severity**: clusters with critical tickets always surface above warning/info-only clusters (sort order: new → critical count desc → total count desc).
+- **Per-cluster Open in Jira**: the "+N more" link in each cluster card now opens a cluster-specific Jira JQL filter instead of the generic CUS URL. `TUPLOS` maps back to `TMO-K8S` for the text search.
+- **Muted clusters collapsed**: muted cluster cards are completely hidden; an inline compact bar at the bottom lists muted clusters with remaining time and Unmute button — no wasted vertical space.
+- **My Tickets "Oldest open" card**: the 4th stat card (previously "Assigned to") now shows the age of the oldest open ticket, fetched server-side via `ORDER BY created ASC` (1 result). The Jira link reads "Open \<user\>'s tickets ↗".
+
 ### v22 highlights
 - **CUS cluster aliases**: `TMO-K8S-CLUSTER` and `TMO-K8S` are now normalised to `TUPLOS`. A `CUS_CLUSTER_ALIASES` map makes it easy to add further aliases without touching the regex logic.
 

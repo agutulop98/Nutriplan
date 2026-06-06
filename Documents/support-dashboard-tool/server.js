@@ -562,6 +562,7 @@ function buildCusAllJql(options = {}) {
     project = "CUS"
     AND assignee is EMPTY
     AND statusCategory != Done
+    AND NOT summary ~ "[RESOLVED]"
     ${buildOptionalStatusClause(status)}
     ORDER BY created DESC
   `.replace(/\s+/g, ' ').trim();
@@ -659,6 +660,7 @@ async function getSummary() {
     project = "CUS"
     AND assignee is EMPTY
     AND statusCategory != Done
+    AND NOT summary ~ "[RESOLVED]"
     ${buildCusSeverityClause('critical')}
   `.replace(/\s+/g, ' ').trim();
 
@@ -871,12 +873,12 @@ app.get('/api/tickets/my', async (req, res) => {
   const userHeader = getUserEmail(req);
 
   if (!userHeader) {
-    return res.json({ items: [], page: 1, pageSize: 10, hasPrev: false, hasNext: false, user: '', stats: { criticalCount: 0, inProgressCount: 0 } });
+    return res.json({ items: [], page: 1, pageSize: 10, hasPrev: false, hasNext: false, user: '', stats: { criticalCount: 0, inProgressCount: 0, oldestCreated: null } });
   }
 
   try {
     const baseJql = `${projectClause()} AND assignee = "${escapeJqlValue(userHeader)}" AND statusCategory != Done`;
-    const [result, criticalCount, inProgressCount] = await Promise.all([
+    const [result, criticalCount, inProgressCount, oldestResult] = await Promise.all([
       runPagedSearch(
         'my',
         `${baseJql} ORDER BY updated DESC`,
@@ -887,8 +889,10 @@ app.get('/api/tickets/my', async (req, res) => {
       ),
       countJiraResults(`${baseJql} AND priority = Critical`),
       countJiraResults(`${baseJql} AND status in ("In Progress", "In Review", "In Progreso")`),
+      jiraSearch(`${baseJql} ORDER BY created ASC`, ['created'], 1),
     ]);
-    res.json({ ...result, user: userHeader, stats: { criticalCount, inProgressCount } });
+    const oldestCreated = oldestResult.issues[0]?.fields?.created || null;
+    res.json({ ...result, user: userHeader, stats: { criticalCount, inProgressCount, oldestCreated } });
   } catch (err) {
     console.error('/api/tickets/my error', err.message);
     res.status(502).json({ error: err.message || 'Could not load my tickets.' });

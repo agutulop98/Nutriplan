@@ -1554,7 +1554,7 @@
     async function toggleMuteCluster(cluster) {
       try {
         const data = await fetchJson(`/api/clusters/${encodeURIComponent(cluster)}/toggle-mute`);
-        renderCusAll(renderCusAll._lastItems || [], data.mutedClusters || {});
+        renderCusAll(renderCusAll._lastItems || [], data.mutedClusters || {}, document.getElementById('cus-all-open-jira').href);
       } catch (err) {
         showToast('Mute toggle failed: ' + (err.message || 'error'));
       }
@@ -1876,7 +1876,7 @@
       `).join('');
     }
 
-    function renderCusAll(items, mutedClusters = {}) {
+    function renderCusAll(items, mutedClusters = {}, jiraBaseUrl) {
       renderCusAll._lastItems = items;
       const container = document.getElementById('cus-clusters-container');
       const sevEl = document.getElementById('cus-all-severity-summary');
@@ -1979,8 +1979,9 @@
             </tr>`;
         }).join('');
 
+        const moreJiraUrl = jiraBaseUrl || document.getElementById('cus-all-open-jira').href || '#';
         const moreRow = (!isMuted && extra > 0)
-          ? `<div class="cus-cluster-more">+${extra} more ticket${extra > 1 ? 's' : ''} — <a href="#" onclick="return false;" style="color:var(--accent);">Open in Jira</a></div>`
+          ? `<div class="cus-cluster-more">+${extra} more ticket${extra > 1 ? 's' : ''} — <a href="${escapeHtml(moreJiraUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Open in Jira</a></div>`
           : '';
 
         return `
@@ -2299,7 +2300,8 @@
             return sev === appState.filters.cusSeverity;
           });
         }
-        renderCusAll(items, data.mutedClusters || {});
+        const cusJiraUrl = document.getElementById('cus-all-open-jira').href;
+        renderCusAll(items, data.mutedClusters || {}, cusJiraUrl);
         _cusLastRefreshedMs = Date.now();
       } catch (err) {
         showSectionError('cus-all-error', 'CUS tickets failed: ' + (err.message || 'error'));
@@ -2465,7 +2467,7 @@
       es.addEventListener('mutes-updated', (e) => {
         try {
           const { mutedClusters } = JSON.parse(e.data);
-          renderCusAll(renderCusAll._lastItems || [], mutedClusters || {});
+          renderCusAll(renderCusAll._lastItems || [], mutedClusters || {}, document.getElementById('cus-all-open-jira').href);
         } catch {}
       });
       es.addEventListener('error', () => {

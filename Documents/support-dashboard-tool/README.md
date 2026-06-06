@@ -152,6 +152,9 @@ To deploy a new version:
 
 See [`gitops-support-platform/config/tuplix/support-dashboard/readme`](https://bitbucket.tupl.com) for full version history (v1–v13).
 
+### v18 highlights
+- **countJiraResults final fix**: Atlassian removed `/rest/api/3/search` entirely (v17 was broken). The cursor-based `/rest/api/3/search/jql` does not return `total` by design. `countJiraResults` now paginates using `nextPageToken` with `fields=key` (minimal payload, 500 per page) and sums `issues.length` across pages — accurate for any dataset size. Results cached 5 min so the extra requests are amortised.
+
 ### v17 highlights
 - **countJiraResults fix**: `/rest/api/3/search/jql` (cursor API) does not return `total` — all counts showed "1". Switched to `/rest/api/3/search` (offset API) which reliably returns `total`. Summary and Quick Stats now show correct values.
 - **My Tickets redesign**: moved between Summary and the unassigned/assigned grid. Now shows 4 stat cards in the same format as Summary — My Open, Critical, In Progress, Assigned to — with the ticket detail table below. Server computes `criticalCount` and `inProgressCount` aggregates in parallel.

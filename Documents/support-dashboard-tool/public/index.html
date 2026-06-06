@@ -31,7 +31,7 @@
       min-height: 100vh;
       background: var(--bg);
       color: var(--text);
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       font-size: 15px;
       line-height: 1.5;
     }
@@ -292,10 +292,11 @@
     }
 
     /* Age-based row tinting */
-    tr.age-fresh td { background: rgba(63,185,80,0.05); }
-    tr.age-aging td { background: rgba(210,153,34,0.06); }
-    tr.age-stale td { background: rgba(248,81,73,0.07); }
-    tr.age-new td { background: rgba(88,166,255,0.07); }
+    tr.age-fresh   td { background: rgba(63,185,80,0.05); }
+    tr.age-growing td { background: rgba(255,171,69,0.04); }
+    tr.age-aging   td { background: rgba(210,153,34,0.06); }
+    tr.age-stale   td { background: rgba(248,81,73,0.07); }
+    tr.age-new     td { background: rgba(88,166,255,0.07); }
 
     /* Copy-to-clipboard key cell */
     .key-cell {
@@ -343,6 +344,19 @@
       color: var(--accent);
       border: 1px solid rgba(88,166,255,0.2);
       white-space: nowrap;
+    }
+
+    /* Project-specific pill colours */
+    .pill.pill-L10 { background: rgba(210,153,34,0.15); color: #d29922; border-color: rgba(210,153,34,0.3); }
+    .pill.pill-SUP { background: rgba(147,112,219,0.15); color: #9b7fea; border-color: rgba(147,112,219,0.3); }
+    .pill.pill-CS  { background: rgba(63,185,80,0.14); color: var(--success); border-color: rgba(63,185,80,0.28); }
+    .pill.pill-CUS { background: rgba(248,81,73,0.14); color: #ff8b87; border-color: rgba(248,81,73,0.28); }
+
+    /* Keyboard focus ring */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
     }
 
     .severity-pill {
@@ -712,7 +726,7 @@
       padding: 0 0.35rem;
     }
 
-    /* Take ticket button (shown on row hover) */
+    /* Take ticket button (dimmed by default, full on hover) */
     .take-btn {
       background: none;
       border: 1px solid rgba(63,185,80,0.3);
@@ -721,7 +735,7 @@
       font-size: 0.7rem;
       padding: 0.08rem 0.38rem;
       border-radius: 4px;
-      opacity: 0;
+      opacity: 0.25;
       transition: opacity 0.15s, background 0.15s;
       font-family: inherit;
       font-weight: 700;
@@ -771,6 +785,35 @@
       letter-spacing: 0;
       color: var(--text-muted);
       margin-left: 0.25rem;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--success);
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 0.875rem;
+      color: var(--text);
+      max-width: 320px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      animation: toast-in 0.18s ease;
+      transition: opacity 0.3s ease;
+    }
+    @keyframes toast-in {
+      from { transform: translateX(16px); opacity: 0; }
+      to   { transform: translateX(0);   opacity: 1; }
     }
 
     .notif-banner {
@@ -896,6 +939,16 @@
         </select>
       </div>
 
+      <div class="filter-card">
+        <label for="page-size-select">Page size</label>
+        <select id="page-size-select">
+          <option value="5">5 rows</option>
+          <option value="10">10 rows</option>
+          <option value="20">20 rows</option>
+          <option value="50">50 rows</option>
+        </select>
+      </div>
+
     </div>
 
     <section>
@@ -926,56 +979,6 @@
           <div class="summary-label">L10 unassigned</div>
           <div class="summary-value" id="summary-l10">-</div>
           <div class="summary-subvalue">Level 1 Operations waiting pickup</div>
-        </div>
-      </div>
-    </section>
-
-    <section id="my-tickets-section">
-      <h2>
-        My tickets
-        <div class="h2-badges">
-          <span id="my-tickets-count" class="my-tickets-count" style="display:none;"></span>
-        </div>
-      </h2>
-      <div id="my-tickets-error" class="section-error" style="display:none;"></div>
-      <div class="section-actions">
-        <div class="hint">Your open tickets across all projects.</div>
-        <a class="pill" id="my-tickets-open-jira" href="#" target="_blank" rel="noopener noreferrer">Open in Jira</a>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Key</th>
-              <th>Summary</th>
-              <th>Project</th>
-              <th>Status</th>
-              <th>Priority</th>
-              <th>Updated</th>
-            </tr>
-          </thead>
-          <tbody id="my-tickets-body">
-            <tr><td colspan="6" class="muted">Loading...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section>
-      <h2>Quick stats</h2>
-      <div id="stats-error" class="section-error" style="display:none;"></div>
-      <div class="stats-grid" id="project-stats-grid">
-        <div class="summary-card">
-          <div class="summary-label">Project stats</div>
-          <div class="summary-value">-</div>
-          <div class="summary-subvalue">Loading...</div>
-        </div>
-      </div>
-      <div class="stats-grid" id="status-stats-grid" style="margin-top:0.9rem;">
-        <div class="summary-card">
-          <div class="summary-label">Status stats</div>
-          <div class="summary-value">-</div>
-          <div class="summary-subvalue">Loading...</div>
         </div>
       </div>
     </section>
@@ -1150,6 +1153,56 @@
       </div>
     </section>
 
+    <section id="my-tickets-section">
+      <h2>
+        My tickets
+        <div class="h2-badges">
+          <span id="my-tickets-count" class="my-tickets-count" style="display:none;"></span>
+        </div>
+      </h2>
+      <div id="my-tickets-error" class="section-error" style="display:none;"></div>
+      <div class="section-actions">
+        <div class="hint">Your open tickets across all projects.</div>
+        <a class="pill" id="my-tickets-open-jira" href="#" target="_blank" rel="noopener noreferrer">Open in Jira</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Summary</th>
+              <th>Project</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody id="my-tickets-body">
+            <tr><td colspan="6" class="muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Quick stats</h2>
+      <div id="stats-error" class="section-error" style="display:none;"></div>
+      <div class="stats-grid" id="project-stats-grid">
+        <div class="summary-card">
+          <div class="summary-label">Project stats</div>
+          <div class="summary-value">-</div>
+          <div class="summary-subvalue">Loading...</div>
+        </div>
+      </div>
+      <div class="stats-grid" id="status-stats-grid" style="margin-top:0.9rem;">
+        <div class="summary-card">
+          <div class="summary-label">Status stats</div>
+          <div class="summary-value">-</div>
+          <div class="summary-subvalue">Loading...</div>
+        </div>
+      </div>
+    </section>
+
     <section>
       <h2>Shift view</h2>
       <div id="shift-error" class="section-error" style="display:none;"></div>
@@ -1223,7 +1276,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'support-dashboard-state-v5';
+    const STORAGE_KEY = 'support-dashboard-state-v6';
 
     const appState = {
       refreshIntervalMs: 60000,
@@ -1236,7 +1289,7 @@
       },
       unassigned: { page: 1, pageSize: 5 },
       assigned: { page: 1, pageSize: 5 },
-      cusAll: { page: 1, pageSize: 10 },
+      cusAll: { page: 1, pageSize: 100 },
       collab: { page: 1, pageSize: 10 },
       shift: { page: 1, pageSize: 10, since: '' },
       notifications: false,
@@ -1315,7 +1368,7 @@
       const ageMs = Date.now() - new Date(createdRaw).getTime();
       const h = ageMs / 3600000;
       if (h < 4) return 'age-fresh';
-      if (h < 24) return '';
+      if (h < 24) return 'age-growing';
       if (h < 72) return 'age-aging';
       return 'age-stale';
     }
@@ -1407,26 +1460,14 @@
       return `${days}d ${Math.floor((ms % 86400000) / 3600000)}h`;
     }
 
-    // ── Cluster mute ─────────────────────────────────────────────────
-    const MUTE_KEY = 'cus-muted-clusters';
-
-    function getMutedClusters() {
-      try { return JSON.parse(localStorage.getItem(MUTE_KEY) || '{}'); } catch { return {}; }
-    }
-
-    function saveMutedClusters(obj) {
-      localStorage.setItem(MUTE_KEY, JSON.stringify(obj));
-    }
-
-    function toggleMuteCluster(cluster) {
-      const muted = getMutedClusters();
-      if (muted[cluster] && Date.now() < muted[cluster]) {
-        delete muted[cluster];
-      } else {
-        muted[cluster] = Date.now() + 30 * 60 * 1000;
+    // ── Cluster mute (server-side — shared across all team browsers) ─
+    async function toggleMuteCluster(cluster) {
+      try {
+        const data = await fetchJson(`/api/clusters/${encodeURIComponent(cluster)}/toggle-mute`);
+        renderCusAll(renderCusAll._lastItems || [], data.mutedClusters || {});
+      } catch (err) {
+        showToast('Mute toggle failed: ' + (err.message || 'error'));
       }
-      saveMutedClusters(muted);
-      loadCusAll();
     }
 
     // ── Take ticket ──────────────────────────────────────────────────
@@ -1515,6 +1556,28 @@
         return;
       }
       banner.style.display = '';
+    }
+
+    function showToast(message, { duration = 4000 } = {}) {
+      let container = document.getElementById('toast-container');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        document.body.appendChild(container);
+      }
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 320);
+      }, duration);
+    }
+
+    function updateTabTitle(count, hasMore) {
+      const base = appState._appTitle || 'Support Dashboard';
+      document.title = count > 0 ? `(${count}${hasMore ? '+' : ''}) ${base}` : base;
     }
 
     function notifyNewTickets(newItems, { sound = false, critical = false } = {}) {
@@ -1636,6 +1699,16 @@
       return 'default';
     }
 
+    function projectPillClass(project) {
+      switch ((project || '').toUpperCase()) {
+        case 'L10': return 'pill-L10';
+        case 'SUP': return 'pill-SUP';
+        case 'CS': return 'pill-CS';
+        case 'CUS': return 'pill-CUS';
+        default: return '';
+      }
+    }
+
     function detectCusSeverity(summary) {
       const v = String(summary || '').toLowerCase();
       if (v.includes('warning priority')) return 'warning';
@@ -1669,7 +1742,7 @@
         const isNew = newItems.some(n => n.key === item.key);
         const cls = isNew ? 'age-new' : ageClass(item.createdRaw);
         return `
-          <tr class="${cls}">
+          <tr class="${cls}" data-key="${escapeHtml(item.key)}">
             <td class="nowrap">
               <div class="key-cell">
                 <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.key)}</a>
@@ -1678,7 +1751,7 @@
               </div>
             </td>
             <td>${escapeHtml(item.summary)}</td>
-            <td><span class="pill">${escapeHtml(item.project)}</span></td>
+            <td><span class="pill ${projectPillClass(item.project)}">${escapeHtml(item.project)}</span></td>
             <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
             <td>${escapeHtml(item.priority || '-')}</td>
             <td class="nowrap">${escapeHtml(item.created || '-')}</td>
@@ -1697,7 +1770,7 @@
         <tr class="${ageClass(item.createdRaw)}">
           <td class="nowrap">${keyCell(item.key, item.url)}</td>
           <td>${escapeHtml(item.summary)}</td>
-          <td><span class="pill">${escapeHtml(item.project)}</span></td>
+          <td><span class="pill ${projectPillClass(item.project)}">${escapeHtml(item.project)}</span></td>
           <td>${escapeHtml(item.assignee || '-')}</td>
           <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
           <td class="nowrap">${escapeHtml(item.updated || '-')}</td>
@@ -1705,7 +1778,8 @@
       `).join('');
     }
 
-    function renderCusAll(items) {
+    function renderCusAll(items, mutedClusters = {}) {
+      renderCusAll._lastItems = items;
       const body = document.getElementById('cus-all-body');
       const sevEl = document.getElementById('cus-all-severity-summary');
 
@@ -1739,8 +1813,8 @@
         sevEl.innerHTML = `${items.length} — <span style="color:#ffb3ad">${critCount}C</span> · <span style="color:var(--warning)">${warnCount}W</span> · <span style="color:var(--accent)">${infoCount}I</span>`;
       }
 
-      // Muted clusters
-      const muted = getMutedClusters();
+      // Muted clusters come from server (shared across team)
+      const muted = mutedClusters;
 
       // Group by cluster
       const clusterGroups = new Map();
@@ -1822,7 +1896,7 @@
             }
 
             rows.push(`
-              <tr class="${cls}">
+              <tr class="${cls}" data-key="${escapeHtml(item.key)}">
                 <td class="nowrap">
                   <div class="key-cell">
                     <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.key)}</a>
@@ -1858,7 +1932,7 @@
         <tr class="${ageClass(item.createdRaw)}">
           <td class="nowrap">${keyCell(item.key, item.url)}</td>
           <td>${escapeHtml(item.summary)}</td>
-          <td><span class="pill">${escapeHtml(item.project)}</span></td>
+          <td><span class="pill ${projectPillClass(item.project)}">${escapeHtml(item.project)}</span></td>
           <td>${escapeHtml(item.assignee || '—')}</td>
           <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
           <td class="nowrap">${escapeHtml(item.created || '-')}</td>
@@ -1882,7 +1956,7 @@
         <tr class="${ageClass(item.updatedRaw)}">
           <td class="nowrap">${keyCell(item.key, item.url)}</td>
           <td>${escapeHtml(item.summary)}</td>
-          <td><span class="pill">${escapeHtml(item.project)}</span></td>
+          <td><span class="pill ${projectPillClass(item.project)}">${escapeHtml(item.project)}</span></td>
           <td>${escapeHtml(item.assignee || '-')}</td>
           <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
           <td class="nowrap">${escapeHtml(item.updated || '-')}</td>
@@ -1922,7 +1996,7 @@
             </div>
           </td>
           <td>${escapeHtml(item.summary)}</td>
-          <td><span class="pill">${escapeHtml(item.project)}</span></td>
+          <td><span class="pill ${projectPillClass(item.project)}">${escapeHtml(item.project)}</span></td>
           <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
           <td>${escapeHtml(item.priority || '-')}</td>
           <td class="nowrap" style="color:var(--text-muted);font-size:0.86rem;">${escapeHtml(item.updated || '-')}</td>
@@ -1960,6 +2034,9 @@
       document.getElementById('cus-severity-filter').value = appState.filters.cusSeverity || '';
       document.getElementById('filter-assignee').value = appState.filters.assignee || '';
       if (appState.shift.since) document.getElementById('shift-since').value = appState.shift.since;
+      const psStr = String(appState.unassigned.pageSize || 5);
+      const psEl = document.getElementById('page-size-select');
+      if (psEl && [...psEl.options].some(o => o.value === psStr)) psEl.value = psStr;
     }
 
     function syncFiltersFromUi(resetPages = false) {
@@ -2071,6 +2148,7 @@
           hideCus: appState.filters.hideCus || undefined
         });
         const data = await fetchJson(`/api/tickets/unassigned?${q}`);
+        updateTabTitle(data.items?.length ?? 0, !!data.hasNext);
         renderUnassigned(data.items || []);
         appState.unassigned.page = data.page ?? appState.unassigned.page;
         appState.unassigned.pageSize = data.pageSize ?? appState.unassigned.pageSize;
@@ -2123,12 +2201,17 @@
             return sev === appState.filters.cusSeverity;
           });
         }
-        renderCusAll(items);
+        renderCusAll(items, data.mutedClusters || {});
         appState.cusAll.page = data.page ?? appState.cusAll.page;
         appState.cusAll.pageSize = data.pageSize ?? appState.cusAll.pageSize;
-        document.getElementById('cus-all-pagination-info').textContent = `Page ${appState.cusAll.page}`;
-        document.getElementById('cus-all-prev').disabled = !data.hasPrev;
-        document.getElementById('cus-all-next').disabled = !data.hasNext;
+        const singlePage = !data.hasPrev && !data.hasNext;
+        document.getElementById('cus-all-pagination-info').style.display = singlePage ? 'none' : '';
+        document.getElementById('cus-all-pagination').style.display = singlePage ? 'none' : '';
+        if (!singlePage) {
+          document.getElementById('cus-all-pagination-info').textContent = `Page ${appState.cusAll.page}`;
+          document.getElementById('cus-all-prev').disabled = !data.hasPrev;
+          document.getElementById('cus-all-next').disabled = !data.hasNext;
+        }
       } catch (err) {
         showSectionError('cus-all-error', 'CUS tickets failed: ' + (err.message || 'error'));
       }
@@ -2191,7 +2274,8 @@
 
       try {
         const config = await fetchJson('/api/config');
-        document.getElementById('app-title').textContent = config.appTitle || 'Support Dashboard';
+        appState._appTitle = config.appTitle || 'Support Dashboard';
+        document.getElementById('app-title').textContent = appState._appTitle;
         appState.refreshIntervalMs = config.refreshIntervalMs || 60000;
         applyFiltersToUi(config);
         renderLinks('dashboards-grid', config.dashboards || [], 'Dashboard');
@@ -2231,16 +2315,60 @@
     }
 
     // ── SSE connection ───────────────────────────────────────────────
+    let _sseBackoff = 3000;
+    let _lastPingAt = Date.now();
+    let _sseStaleTimer = null;
+
     function connectSse() {
       if (!window.EventSource) return;
+      _lastPingAt = Date.now();
       const es = new EventSource('/api/events');
+
+      // Stale connection detector: if no ping for 35s, force reconnect
+      if (_sseStaleTimer) clearInterval(_sseStaleTimer);
+      _sseStaleTimer = setInterval(() => {
+        if (Date.now() - _lastPingAt > 35000) {
+          clearInterval(_sseStaleTimer);
+          es.close();
+          setTimeout(connectSse, _sseBackoff);
+          _sseBackoff = Math.min(_sseBackoff * 2, 60000);
+        }
+      }, 5000);
+
+      es.addEventListener('connected', () => {
+        _sseBackoff = 3000; // reset on successful handshake
+        _lastPingAt = Date.now();
+      });
+      es.addEventListener('ping', () => {
+        _lastPingAt = Date.now();
+      });
       es.addEventListener('refresh', () => {
         if (!isRefreshing) loadDashboard();
       });
+      es.addEventListener('ticket-taken', (e) => {
+        try {
+          const { key, assignee } = JSON.parse(e.data);
+          prevUnassignedKeys.delete(key);
+          document.querySelectorAll(
+            `#unassigned-body tr[data-key="${CSS.escape(key)}"], #cus-all-body tr[data-key="${CSS.escape(key)}"]`
+          ).forEach(r => r.remove());
+          loadUnassigned();
+          loadCusAll();
+          const who = assignee ? assignee.split('@')[0] : 'alguien';
+          showToast(`✓ ${key} tomado por ${who}`);
+        } catch {}
+      });
+      es.addEventListener('mutes-updated', (e) => {
+        try {
+          const { mutedClusters } = JSON.parse(e.data);
+          renderCusAll(renderCusAll._lastItems || [], mutedClusters || {});
+        } catch {}
+      });
       es.addEventListener('error', () => {
-        // SSE error — close and let setInterval be the driver
+        clearInterval(_sseStaleTimer);
         es.close();
-        setTimeout(connectSse, 60000);
+        setTimeout(connectSse, _sseBackoff);
+        _sseBackoff = Math.min(_sseBackoff * 2, 60000); // 3s → 6s → 12s → … → 60s
       });
     }
 
@@ -2253,6 +2381,13 @@
     // Restore shift since input
     if (appState.shift.since) {
       document.getElementById('shift-since').value = appState.shift.since;
+    }
+
+    // Restore page size selector (unassigned/assigned share same setting)
+    const pageSizeEl = document.getElementById('page-size-select');
+    const storedPageSize = String(appState.unassigned.pageSize || 5);
+    if ([...pageSizeEl.options].some(o => o.value === storedPageSize)) {
+      pageSizeEl.value = storedPageSize;
     }
 
     // Toolbar
@@ -2295,6 +2430,17 @@
       syncFiltersFromUi(false);
       appState.cusAll.page = 1;
       await loadCusAll();
+    });
+
+    // Page size selector — applies to unassigned + assigned
+    document.getElementById('page-size-select').addEventListener('change', async () => {
+      const size = parseInt(document.getElementById('page-size-select').value, 10) || 5;
+      appState.unassigned.pageSize = size;
+      appState.assigned.pageSize = size;
+      appState.unassigned.page = 1;
+      appState.assigned.page = 1;
+      saveStoredState();
+      await Promise.all([loadUnassigned(), loadAssigned()]);
     });
 
     // Assignee filter (debounced)

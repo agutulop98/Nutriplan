@@ -152,6 +152,22 @@ To deploy a new version:
 
 See [`gitops-support-platform/config/tuplix/support-dashboard/readme`](https://bitbucket.tupl.com) for full version history (v1–v13).
 
+### v22 highlights
+- **CUS cluster aliases**: `TMO-K8S-CLUSTER` and `TMO-K8S` are now normalised to `TUPLOS`. A `CUS_CLUSTER_ALIASES` map makes it easy to add further aliases without touching the regex logic.
+
+### v21 highlights
+- **CUS "+more" Open in Jira fixed**: the link was hardcoded to `href="#"` (broken). Now receives the CUS Jira URL from `loadCusAll` and passes it through `renderCusAll`, `toggleMuteCluster`, and the SSE `mutes-updated` handler.
+
+### v20 highlights
+- **CUS cluster detection — removed pod-namespace extraction**: extracting the Kubernetes namespace from "Pod namespace/pod-name" was wrong — namespace ≠ cluster. Those alerts now fall to OTHER instead of creating fake cluster names (e.g. DATIX).
+
+### v19 highlights
+- **CUS cluster detection improved** — three patterns now recognised:
+  - Pattern 1 (existing): `Priority WORD - cluster` (dash-separated)
+  - Pattern 2 (new): `Priority ClusterName [Word2]` at end of string — handles multi-word names without dashes, e.g. `warning Priority TMO mirror` → `TMO-MIRROR`, `info Priority Allicon Prod` → `ALLICON-PROD`
+  - Pattern 3 (existing): bracket `["cluster"]`
+  - All cluster names normalised to uppercase.
+
 ### v18 highlights
 - **countJiraResults final fix**: Atlassian removed `/rest/api/3/search` entirely (v17 was broken). The cursor-based `/rest/api/3/search/jql` does not return `total` by design. `countJiraResults` now paginates using `nextPageToken` with `fields=key` (minimal payload, 500 per page) and sums `issues.length` across pages — accurate for any dataset size. Results cached 5 min so the extra requests are amortised.
 

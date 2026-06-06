@@ -332,6 +332,24 @@
       opacity: 1;
     }
 
+    .log-time-btn {
+      display: inline-flex;
+      align-items: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s;
+      line-height: 1;
+      text-decoration: none;
+    }
+    tr:hover .log-time-btn { opacity: 1; }
+    .log-time-btn:hover { color: var(--warning); background: rgba(212,167,44,0.1); }
+
     .pill {
       display: inline-flex;
       align-items: center;
@@ -1500,6 +1518,16 @@
       }).catch(() => {});
     }
 
+    function timekeeperUrl(key) {
+      const host = window.location.hostname;
+      const tkHost = host.replace(/^support-dashboard/, 'jira-timekeeper-tool');
+      return `https://${tkHost}/?prefill=${encodeURIComponent(key)}`;
+    }
+
+    function logTimeBtn(key) {
+      return `<a href="${escapeHtml(timekeeperUrl(key))}" target="_blank" rel="noopener noreferrer" class="log-time-btn" title="Log time in Timekeeper">⏱</a>`;
+    }
+
     function keyCell(key, url) {
       return `
         <div class="key-cell">
@@ -1901,7 +1929,13 @@
       }
       body.innerHTML = items.map((item) => `
         <tr class="${ageClass(item.createdRaw)}">
-          <td class="nowrap">${keyCell(item.key, item.url)}</td>
+          <td class="nowrap">
+            <div class="key-cell">
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.key)}</a>
+              <button type="button" class="copy-btn" onclick="copyKey(this,'${escapeHtml(item.key)}')" title="Copy key">⎘</button>
+              ${logTimeBtn(item.key)}
+            </div>
+          </td>
           <td>${escapeHtml(item.summary)}</td>
           <td><span class="pill ${projectPillClass(item.project)}">${escapeHtml(item.project)}</span></td>
           <td>${escapeHtml(item.assignee || '-')}</td>
@@ -2027,6 +2061,7 @@
                   <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.key)}</a>
                   <button type="button" class="copy-btn" onclick="copyKey(this,'${escapeHtml(item.key)}')" title="Copy key">⎘</button>
                   <button type="button" class="take-btn" onclick="takeTicket(this,'${escapeHtml(item.key)}',loadCusAll)" title="Assign to me">Take</button>
+                  ${logTimeBtn(item.key)}
                 </div>
               </td>
               <td>${displaySummary}</td>
@@ -2164,6 +2199,7 @@
             <div class="key-cell">
               <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.key)}</a>
               <button type="button" class="copy-btn" onclick="copyKey(this,'${escapeHtml(item.key)}')" title="Copy key">⎘</button>
+              ${logTimeBtn(item.key)}
             </div>
           </td>
           <td>${escapeHtml(item.summary)}</td>

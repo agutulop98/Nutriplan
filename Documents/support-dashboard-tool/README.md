@@ -152,6 +152,9 @@ To deploy a new version:
 
 See [`gitops-support-platform/config/tuplix/support-dashboard/readme`](https://bitbucket.tupl.com) for full version history (v1–v13).
 
+### v24 highlights
+- **Jira Timekeeper integration**: a ⏱ button appears on hover in the key-cell of **My Tickets**, **Assigned**, and **CUS** ticket rows. Clicking it opens `jira-timekeeper-tool` in a new tab with `?prefill=TICKET-KEY` already filled in — no copy-paste required. The timekeeper URL is derived automatically from the current hostname (`support-dashboard` → `jira-timekeeper-tool`), so it works in all cluster environments with zero extra config.
+
 ### v23 highlights
 - **[RESOLVED] filtered from CUS**: server-side `AND NOT summary ~ "[RESOLVED]"` added to both the CUS section JQL and the Summary "CUS critical" count — resolved alerts no longer pollute either view.
 - **CUS clusters sorted by severity**: clusters with critical tickets always surface above warning/info-only clusters (sort order: new → critical count desc → total count desc).

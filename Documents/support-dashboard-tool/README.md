@@ -150,7 +150,34 @@ To deploy a new version:
 
 ## Version history
 
-See [`gitops-support-platform/config/tuplix/support-dashboard/readme`](https://bitbucket.tupl.com) for full version history (v1–v10).
+See [`gitops-support-platform/config/tuplix/support-dashboard/readme`](https://bitbucket.tupl.com) for full version history (v1–v13).
+
+### v17 highlights
+- **countJiraResults fix**: `/rest/api/3/search/jql` (cursor API) does not return `total` — all counts showed "1". Switched to `/rest/api/3/search` (offset API) which reliably returns `total`. Summary and Quick Stats now show correct values.
+- **My Tickets redesign**: moved between Summary and the unassigned/assigned grid. Now shows 4 stat cards in the same format as Summary — My Open, Critical, In Progress, Assigned to — with the ticket detail table below. Server computes `criticalCount` and `inProgressCount` aggregates in parallel.
+- **CUS redesign**: removed table + pagination. Each cluster now has its own card showing the last 5 most recent tickets, total count, per-cluster C/W/I severity breakdown, and the mute button. All CUS tickets are loaded in a single request (pageSize=200) for correct grouping.
+
+### v16 highlights
+- **countJiraResults hotfix**: `maxResults=0` rejected by Jira Cloud; switched to `maxResults=1` (partial fix — see v17 for complete fix).
+- **CUS pagination**: pageSize reduced from 100 to 25; pagination controls always visible.
+
+### v15 highlights
+- My Tickets pagination: prev/next controls, state persisted in localStorage
+- Tab title count uses `summary.unassignedTotal` (real total, not page item count)
+- Quick Stats lazy-load via IntersectionObserver — not fetched until the user scrolls to the section
+- Shift view auto-loads on startup if a `since` time was saved in the previous session
+- SSE reconnecting indicator: coloured dot in toolbar (green = connected, amber pulsing = reconnecting)
+- Reset filters also resets the page size selector
+- "Muted by" in cluster badge: shows who muted and remaining time; source is `x-auth-email`
+- CUS "hace Ns" last-refresh label, updating every 3 s
+
+### v14 highlights
+- Server-side cluster mutes: shared across all team browsers via SSE `mutes-updated` event
+- SSE ping heartbeat (15 s) + client stale detection (35 s) with automatic reconnect
+- HTTP keepAlive agent for Jira requests — reuses TCP connections
+- Project pill colours: L10=yellow, SUP=purple, CS=green, CUS=red
+- Page size selector (5/10/20/50) for unassigned and assigned sections
+- Section reorder: Summary → My Tickets → Unassigned+Assigned → CUS → Collab → Quick Stats → Shift
 
 ### v11 highlights
 - Browser notification banner: auto-prompt on first load if permission not yet granted

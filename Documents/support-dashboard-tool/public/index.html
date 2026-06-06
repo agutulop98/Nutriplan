@@ -1312,7 +1312,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'support-dashboard-state-v6';
+    const STORAGE_KEY = 'support-dashboard-state-v7';
 
     const appState = {
       refreshIntervalMs: 60000,
@@ -1325,7 +1325,7 @@
       },
       unassigned: { page: 1, pageSize: 5 },
       assigned: { page: 1, pageSize: 5 },
-      cusAll: { page: 1, pageSize: 100 },
+      cusAll: { page: 1, pageSize: 25 },
       collab: { page: 1, pageSize: 10 },
       my: { page: 1, pageSize: 10 },
       shift: { page: 1, pageSize: 10, since: '' },
@@ -2262,14 +2262,11 @@
         _cusLastRefreshedMs = Date.now();
         appState.cusAll.page = data.page ?? appState.cusAll.page;
         appState.cusAll.pageSize = data.pageSize ?? appState.cusAll.pageSize;
-        const singlePage = !data.hasPrev && !data.hasNext;
-        document.getElementById('cus-all-pagination-info').style.display = singlePage ? 'none' : '';
-        document.getElementById('cus-all-pagination').style.display = singlePage ? 'none' : '';
-        if (!singlePage) {
-          document.getElementById('cus-all-pagination-info').textContent = `Page ${appState.cusAll.page}`;
-          document.getElementById('cus-all-prev').disabled = !data.hasPrev;
-          document.getElementById('cus-all-next').disabled = !data.hasNext;
-        }
+        document.getElementById('cus-all-pagination-info').textContent = `Page ${appState.cusAll.page}`;
+        document.getElementById('cus-all-prev').disabled = !data.hasPrev;
+        document.getElementById('cus-all-next').disabled = !data.hasNext;
+        document.getElementById('cus-all-pagination-info').style.display = '';
+        document.getElementById('cus-all-pagination').style.display = '';
       } catch (err) {
         showSectionError('cus-all-error', 'CUS tickets failed: ' + (err.message || 'error'));
       }

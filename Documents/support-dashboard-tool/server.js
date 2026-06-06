@@ -396,8 +396,9 @@ function buildCusSeverityClause(severity) {
 }
 
 async function countJiraResults(jql) {
-  // maxResults=0 makes Jira return total without fetching issues — one request instead of N pages
-  const data = await jiraSearch(jql, [], 0);
+  // maxResults=1: Jira returns total in the response with minimal payload.
+  // maxResults=0 is rejected by Jira Cloud ("must be between 1 and 5000").
+  const data = await jiraSearch(jql, ['key'], 1);
   return data.total;
 }
 

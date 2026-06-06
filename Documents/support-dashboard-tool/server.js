@@ -58,12 +58,12 @@ const MAX_PAGE_SIZE = 200;
 const SUMMARY_COUNT_PAGE_SIZE = 100;
 
 // Server-side cluster mutes (shared across all browser sessions)
-const serverMutes = new Map(); // cluster → expiresAt ms
+const serverMutes = new Map(); // cluster → { expiresAt, mutedBy }
 
 function getActiveMutes() {
   const now = Date.now();
-  for (const [cluster, exp] of serverMutes) {
-    if (exp <= now) serverMutes.delete(cluster);
+  for (const [cluster, entry] of serverMutes) {
+    if (entry.expiresAt <= now) serverMutes.delete(cluster);
   }
   return Object.fromEntries(serverMutes);
 }
@@ -902,10 +902,11 @@ app.get('/api/clusters/:name/toggle-mute', (req, res) => {
   const cluster = sanitizeSimpleValue(req.params.name);
   if (!cluster) return res.status(400).json({ error: 'Cluster name required' });
   const now = Date.now();
-  if (serverMutes.has(cluster) && serverMutes.get(cluster) > now) {
+  const mutedBy = getUserEmail(req) || 'unknown';
+  if (serverMutes.has(cluster) && serverMutes.get(cluster).expiresAt > now) {
     serverMutes.delete(cluster);
   } else {
-    serverMutes.set(cluster, now + 30 * 60 * 1000);
+    serverMutes.set(cluster, { expiresAt: now + 30 * 60 * 1000, mutedBy });
   }
   const activeMutes = getActiveMutes();
   broadcastSse('mutes-updated', { mutedClusters: activeMutes });
@@ -997,8 +998,8 @@ setInterval(() => {
       if (!tokenMap.size) store.delete(sig);
     }
   }
-  for (const [cluster, exp] of serverMutes) {
-    if (exp <= now) serverMutes.delete(cluster);
+  for (const [cluster, entry] of serverMutes) {
+    if (entry.expiresAt <= now) serverMutes.delete(cluster);
   }
 }, 5 * 60 * 1000);
 

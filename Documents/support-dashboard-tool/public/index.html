@@ -816,6 +816,35 @@
       to   { transform: translateX(0);   opacity: 1; }
     }
 
+    /* SSE connection indicator dot */
+    .sse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    .sse-dot.reconnecting {
+      background: var(--warning);
+      animation: pulse-dot 1.1s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* CUS "hace Ns" refresh label */
+    .cus-refresh-ts {
+      font-size: 0.74rem;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
     .notif-banner {
       display: flex;
       align-items: center;
@@ -890,6 +919,7 @@
       <span class="muted" id="last-refresh">Waiting for first refresh...</span>
       <button type="button" class="btn-icon" id="notif-btn" title="Enable browser notifications" style="margin-left:auto;">🔔 Notifications</button>
       <button type="button" class="btn-icon" id="sound-btn" title="Enable sound alerts for critical tickets">🔇 Sound</button>
+      <span id="sse-indicator" class="sse-dot" title="Real-time updates: connected" style="display:none;"></span>
     </div>
 
     <div class="countdown-wrap">
@@ -1080,6 +1110,7 @@
         <div class="h2-badges">
           <span id="cus-all-severity-summary" class="cus-sev-summary"></span>
           <span id="cus-all-new-badge" class="new-badge" style="display:none;"></span>
+          <span id="cus-last-refresh" class="cus-refresh-ts" style="display:none;"></span>
         </div>
       </h2>
       <div id="cus-all-error" class="section-error" style="display:none;"></div>
@@ -1182,9 +1213,14 @@
           </tbody>
         </table>
       </div>
+      <div class="hint" id="my-tickets-pagination-info" style="margin-top:0.9rem;display:none;">Page 1</div>
+      <div class="toolbar" id="my-tickets-pagination" style="display:none;">
+        <button type="button" class="btn-secondary" id="my-tickets-prev">Previous</button>
+        <button type="button" class="btn-secondary" id="my-tickets-next">Next</button>
+      </div>
     </section>
 
-    <section>
+    <section id="stats-section">
       <h2>Quick stats</h2>
       <div id="stats-error" class="section-error" style="display:none;"></div>
       <div class="stats-grid" id="project-stats-grid">
@@ -1291,6 +1327,7 @@
       assigned: { page: 1, pageSize: 5 },
       cusAll: { page: 1, pageSize: 100 },
       collab: { page: 1, pageSize: 10 },
+      my: { page: 1, pageSize: 10 },
       shift: { page: 1, pageSize: 10, since: '' },
       notifications: false,
       soundAlerts: false
@@ -1302,6 +1339,23 @@
     // Countdown state
     let countdownEnd = 0;
     let countdownTimer = null;
+    // Quick Stats lazy-load flag
+    let _statsEverSeen = false;
+    // CUS last refresh timestamp (ms)
+    let _cusLastRefreshedMs = 0;
+
+    function setSseIndicator(state) {
+      const el = document.getElementById('sse-indicator');
+      if (!el) return;
+      el.style.display = '';
+      if (state === 'connected') {
+        el.className = 'sse-dot';
+        el.title = 'Real-time updates: connected';
+      } else {
+        el.className = 'sse-dot reconnecting';
+        el.title = 'Real-time updates: reconnecting…';
+      }
+    }
 
     function loadStoredState() {
       try {
@@ -1312,6 +1366,7 @@
         if (parsed?.assigned) appState.assigned = { ...appState.assigned, ...parsed.assigned };
         if (parsed?.cusAll) appState.cusAll = { ...appState.cusAll, ...parsed.cusAll };
         if (parsed?.collab) appState.collab = { ...appState.collab, ...parsed.collab };
+        if (parsed?.my) appState.my = { ...appState.my, ...parsed.my };
         if (parsed?.shift) appState.shift = { ...appState.shift, ...parsed.shift };
         if (typeof parsed?.notifications === 'boolean') {
           appState.notifications = parsed.notifications;
@@ -1330,6 +1385,7 @@
         assigned: appState.assigned,
         cusAll: appState.cusAll,
         collab: appState.collab,
+        my: appState.my,
         shift: appState.shift,
         notifications: appState.notifications,
         soundAlerts: appState.soundAlerts
@@ -1835,9 +1891,10 @@
       const rows = [];
       sortedClusters.forEach(([cluster, clusterItems]) => {
         const hasNew = clusterItems.some(i => newItems.some(n => n.key === i.key));
-        const muteExp = muted[cluster];
-        const isMuted = muteExp && Date.now() < muteExp;
-        const muteRemainingMins = isMuted ? Math.ceil((muteExp - Date.now()) / 60000) : 0;
+        const muteEntry = muted[cluster];
+        const isMuted = muteEntry && Date.now() < muteEntry.expiresAt;
+        const muteRemainingMins = isMuted ? Math.ceil((muteEntry.expiresAt - Date.now()) / 60000) : 0;
+        const mutedBy = isMuted && muteEntry.mutedBy ? muteEntry.mutedBy.split('@')[0] : '';
 
         rows.push(`
           <tr class="cluster-group-header">
@@ -1845,7 +1902,7 @@
               ${escapeHtml(cluster)}
               <span class="cluster-count">${clusterItems.length}</span>
               ${hasNew && !isMuted ? `<span class="new-badge" style="margin-left:0.5rem;font-size:0.72rem;">new</span>` : ''}
-              ${isMuted ? `<span class="muted-cluster-badge">muted ${muteRemainingMins}m</span>` : ''}
+              ${isMuted ? `<span class="muted-cluster-badge">muted by ${escapeHtml(mutedBy || '?')} · ${muteRemainingMins}m</span>` : ''}
               <button type="button" class="mute-cluster-btn" data-cluster="${escapeHtml(cluster)}">${isMuted ? 'Unmute' : 'Mute 30m'}</button>
             </td>
           </tr>
@@ -2118,6 +2175,7 @@
       try {
         const summary = await fetchJson('/api/summary');
         renderSummary(summary);
+        updateTabTitle(summary.unassignedTotal ?? 0, false);
       } catch (err) {
         showSectionError('summary-error', 'Summary failed: ' + (err.message || 'error'));
       }
@@ -2148,7 +2206,6 @@
           hideCus: appState.filters.hideCus || undefined
         });
         const data = await fetchJson(`/api/tickets/unassigned?${q}`);
-        updateTabTitle(data.items?.length ?? 0, !!data.hasNext);
         renderUnassigned(data.items || []);
         appState.unassigned.page = data.page ?? appState.unassigned.page;
         appState.unassigned.pageSize = data.pageSize ?? appState.unassigned.pageSize;
@@ -2202,6 +2259,7 @@
           });
         }
         renderCusAll(items, data.mutedClusters || {});
+        _cusLastRefreshedMs = Date.now();
         appState.cusAll.page = data.page ?? appState.cusAll.page;
         appState.cusAll.pageSize = data.pageSize ?? appState.cusAll.pageSize;
         const singlePage = !data.hasPrev && !data.hasNext;
@@ -2240,8 +2298,19 @@
     async function loadMyTickets() {
       clearSectionError('my-tickets-error');
       try {
-        const data = await fetchJson('/api/tickets/my?pageSize=20');
+        const q = buildQuery({ page: appState.my.page, pageSize: appState.my.pageSize });
+        const data = await fetchJson(`/api/tickets/my?${q}`);
         renderMyTickets(data);
+        appState.my.page = data.page ?? appState.my.page;
+        appState.my.pageSize = data.pageSize ?? appState.my.pageSize;
+        const hasPager = data.hasPrev || data.hasNext;
+        document.getElementById('my-tickets-pagination-info').style.display = hasPager ? '' : 'none';
+        document.getElementById('my-tickets-pagination').style.display = hasPager ? '' : 'none';
+        if (hasPager) {
+          document.getElementById('my-tickets-pagination-info').textContent = `Page ${appState.my.page}`;
+          document.getElementById('my-tickets-prev').disabled = !data.hasPrev;
+          document.getElementById('my-tickets-next').disabled = !data.hasNext;
+        }
       } catch (err) {
         showSectionError('my-tickets-error', 'My tickets failed: ' + (err.message || 'error'));
         document.getElementById('my-tickets-body').innerHTML =
@@ -2286,15 +2355,17 @@
         updateJiraLinks(meta);
 
         // All sections load independently — one failure doesn't block others
+        // loadStats() is omitted here: loads lazily on first scroll into view,
+        // then on subsequent loadDashboard calls only if section was already seen
         await Promise.allSettled([
           loadSummary(),
-          loadStats(),
           loadUnassigned(),
           loadAssigned(),
           loadCusAll(),
           loadCollab(),
           loadMyTickets(),
-          loadShiftView()
+          loadShiftView(),
+          ...(_statsEverSeen ? [loadStats()] : [])
         ]);
 
         const projects = Array.isArray(config.projectKeys) ? config.projectKeys.join(', ') : '-';
@@ -2330,6 +2401,7 @@
         if (Date.now() - _lastPingAt > 35000) {
           clearInterval(_sseStaleTimer);
           es.close();
+          setSseIndicator('reconnecting');
           setTimeout(connectSse, _sseBackoff);
           _sseBackoff = Math.min(_sseBackoff * 2, 60000);
         }
@@ -2338,6 +2410,7 @@
       es.addEventListener('connected', () => {
         _sseBackoff = 3000; // reset on successful handshake
         _lastPingAt = Date.now();
+        setSseIndicator('connected');
       });
       es.addEventListener('ping', () => {
         _lastPingAt = Date.now();
@@ -2367,6 +2440,7 @@
       es.addEventListener('error', () => {
         clearInterval(_sseStaleTimer);
         es.close();
+        setSseIndicator('reconnecting');
         setTimeout(connectSse, _sseBackoff);
         _sseBackoff = Math.min(_sseBackoff * 2, 60000); // 3s → 6s → 12s → … → 60s
       });
@@ -2390,6 +2464,29 @@
       pageSizeEl.value = storedPageSize;
     }
 
+    // Quick Stats — lazy-load: only fetch when user scrolls the section into view
+    const statsSection = document.getElementById('stats-section');
+    if (statsSection && 'IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && !_statsEverSeen) {
+          _statsEverSeen = true;
+          loadStats();
+        }
+      }, { threshold: 0.1 }).observe(statsSection);
+    } else {
+      _statsEverSeen = true; // fallback: load on first dashboard refresh
+    }
+
+    // CUS "hace Ns" — update label every 3s
+    setInterval(() => {
+      if (!_cusLastRefreshedMs) return;
+      const el = document.getElementById('cus-last-refresh');
+      if (!el) return;
+      const secs = Math.floor((Date.now() - _cusLastRefreshedMs) / 1000);
+      el.textContent = secs < 60 ? `hace ${secs}s` : `hace ${Math.floor(secs / 60)}m`;
+      el.style.display = '';
+    }, 3000);
+
     // Toolbar
     document.getElementById('refresh-btn').addEventListener('click', loadDashboard);
     document.getElementById('notif-btn').addEventListener('click', toggleNotifications);
@@ -2407,11 +2504,14 @@
     document.getElementById('reset-filters-btn').addEventListener('click', async () => {
       appState.filters = { project: '', status: '', hideCus: true, cusSeverity: '', assignee: '' };
       appState.unassigned.page = 1;
+      appState.unassigned.pageSize = 5;
       appState.assigned.page = 1;
+      appState.assigned.pageSize = 5;
       appState.cusAll.page = 1;
       appState.collab.page = 1;
       document.getElementById('filter-assignee').value = '';
       document.getElementById('cus-severity-filter').value = '';
+      document.getElementById('page-size-select').value = '5';
       saveStoredState();
       await loadDashboard();
     });
@@ -2499,6 +2599,19 @@
       await loadCusAll();
     });
 
+    // Pagination — my tickets
+    document.getElementById('my-tickets-prev').addEventListener('click', async () => {
+      if (appState.my.page <= 1) return;
+      appState.my.page -= 1;
+      saveStoredState();
+      await loadMyTickets();
+    });
+    document.getElementById('my-tickets-next').addEventListener('click', async () => {
+      appState.my.page += 1;
+      saveStoredState();
+      await loadMyTickets();
+    });
+
     // Pagination — collab
     document.getElementById('collab-prev').addEventListener('click', async () => {
       if (appState.collab.page <= 1) return;
@@ -2580,7 +2693,10 @@
 
     // Start
     connectSse();
-    loadDashboard();
+    loadDashboard().then(() => {
+      // Auto-load shift if the user had a time set from a previous session
+      if (appState.shift.since) loadShiftView();
+    });
   </script>
 </body>
 </html>

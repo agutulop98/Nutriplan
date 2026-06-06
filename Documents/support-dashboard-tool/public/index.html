@@ -1580,22 +1580,32 @@
     }
 
     // ── CUS cluster extraction ────────────────────────────────────────
+    const CUS_CLUSTER_ALIASES = {
+      'TMO-K8S-CLUSTER': 'TUPLOS',
+      'TMO-K8S':         'TUPLOS',
+    };
+
     function extractCusCluster(summary) {
       // Pattern 1: "Priority WORD - cluster-name" (dash-separated, e.g. "Priority TMO - tmo-prod")
       const m1 = summary.match(/Priority\s+\w+\s+-\s+([\w][\w-]*)/i);
-      if (m1) return m1[1].toUpperCase();
+      if (m1) return normalizeCluster(m1[1].toUpperCase());
 
       // Pattern 2: "Priority ClusterWord [ClusterWord2]" at end of string (multi-word, no dash)
-      // e.g. "warning Priority TMO mirror" → "TMO-MIRROR"
-      // e.g. "info Priority Allicon Prod"  → "ALLICON-PROD"
+      // e.g. "warning Priority TMO mirror"    → "TMO-MIRROR"
+      // e.g. "info Priority Allicon Prod"     → "ALLICON-PROD"
+      // e.g. "warning Priority TMO K8S Cluster" → "TUPLOS" (via alias)
       const m2 = summary.match(/\bPriority\s+([\w]+(?:\s+[\w]+){0,2})\s*$/i);
-      if (m2) return m2[1].trim().toUpperCase().replace(/\s+/g, '-');
+      if (m2) return normalizeCluster(m2[1].trim().toUpperCase().replace(/\s+/g, '-'));
 
       // Pattern 3: bracket ["cluster-name"]
       const m3 = summary.match(/\["([\w-]+)"/);
-      if (m3) return m3[1].toUpperCase();
+      if (m3) return normalizeCluster(m3[1].toUpperCase());
 
       return 'OTHER';
+    }
+
+    function normalizeCluster(name) {
+      return CUS_CLUSTER_ALIASES[name] || name;
     }
 
     function extractAlertType(summary) {

@@ -673,6 +673,44 @@
     .shift-quick-btn:hover { color: var(--text); border-color: var(--accent); }
 
     /* CUS cluster group headers */
+    /* CUS cluster card layout */
+    .cus-cluster-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+    .cus-cluster-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 1rem;
+      background: rgba(88,166,255,0.07);
+      border-bottom: 1px solid rgba(88,166,255,0.12);
+      flex-wrap: wrap;
+    }
+    .cus-cluster-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+    }
+    .cus-cluster-tickets { width: 100%; }
+    .cus-cluster-tickets table { width: 100%; border-collapse: collapse; }
+    .cus-cluster-tickets td {
+      padding: 0.42rem 0.85rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-size: 0.88rem;
+    }
+    .cus-cluster-tickets tr:last-child td { border-bottom: none; }
+    .cus-cluster-more {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 0.4rem 1rem 0.65rem;
+    }
+
     tr.cluster-group-header td {
       background: rgba(88,166,255,0.07);
       font-size: 0.78rem;
@@ -1013,6 +1051,60 @@
       </div>
     </section>
 
+    <section id="my-tickets-section">
+      <h2>
+        My tickets
+        <div class="h2-badges">
+          <span id="my-tickets-count" class="my-tickets-count" style="display:none;"></span>
+        </div>
+      </h2>
+      <div id="my-tickets-error" class="section-error" style="display:none;"></div>
+      <div class="summary-grid" id="my-tickets-stat-grid">
+        <div class="summary-card">
+          <div class="summary-label">My open tickets</div>
+          <div class="summary-value" id="my-stat-total">-</div>
+          <div class="summary-subvalue">Open across all projects</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Critical</div>
+          <div class="summary-value" id="my-stat-critical">-</div>
+          <div class="summary-subvalue">Critical priority open</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">In progress</div>
+          <div class="summary-value" id="my-stat-inprogress">-</div>
+          <div class="summary-subvalue">Currently being worked</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Assigned to</div>
+          <div class="summary-value" id="my-stat-user" style="font-size:1.1rem;word-break:break-all;">-</div>
+          <div class="summary-subvalue"><a id="my-tickets-open-jira" href="#" target="_blank" rel="noopener noreferrer">Open in Jira ↗</a></div>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top:1.1rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Summary</th>
+              <th>Project</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody id="my-tickets-body">
+            <tr><td colspan="6" class="muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="hint" id="my-tickets-pagination-info" style="margin-top:0.9rem;display:none;">Page 1</div>
+      <div class="toolbar" id="my-tickets-pagination" style="display:none;">
+        <button type="button" class="btn-secondary" id="my-tickets-prev">Previous</button>
+        <button type="button" class="btn-secondary" id="my-tickets-next">Next</button>
+      </div>
+    </section>
+
     <div class="grid-2">
       <section>
         <h2>
@@ -1116,34 +1208,12 @@
       <div id="cus-all-error" class="section-error" style="display:none;"></div>
       <div class="section-actions">
         <div class="hint">
-          Unassigned open CUS tickets. Disappear automatically when someone takes them or when closed.
+          Unassigned open CUS tickets grouped by cluster — last 5 per cluster.
         </div>
         <a class="pill" id="cus-all-open-jira" href="#" target="_blank" rel="noopener noreferrer">Open in Jira</a>
       </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Key</th>
-              <th>Alert</th>
-              <th>Sev</th>
-              <th>Status</th>
-              <th>Age</th>
-            </tr>
-          </thead>
-          <tbody id="cus-all-body">
-            <tr>
-              <td colspan="5" class="muted">Loading...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="hint" id="cus-all-pagination-info" style="margin-top: 0.9rem;">Page 1</div>
-      <div class="toolbar" id="cus-all-pagination">
-        <button type="button" class="btn-secondary" id="cus-all-prev">Previous</button>
-        <button type="button" class="btn-secondary" id="cus-all-next">Next</button>
+      <div id="cus-clusters-container">
+        <div class="muted" style="padding:1rem 0;">Loading...</div>
       </div>
     </section>
 
@@ -1181,42 +1251,6 @@
       <div class="toolbar" id="collab-pagination">
         <button type="button" class="btn-secondary" id="collab-prev">Previous</button>
         <button type="button" class="btn-secondary" id="collab-next">Next</button>
-      </div>
-    </section>
-
-    <section id="my-tickets-section">
-      <h2>
-        My tickets
-        <div class="h2-badges">
-          <span id="my-tickets-count" class="my-tickets-count" style="display:none;"></span>
-        </div>
-      </h2>
-      <div id="my-tickets-error" class="section-error" style="display:none;"></div>
-      <div class="section-actions">
-        <div class="hint">Your open tickets across all projects.</div>
-        <a class="pill" id="my-tickets-open-jira" href="#" target="_blank" rel="noopener noreferrer">Open in Jira</a>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Key</th>
-              <th>Summary</th>
-              <th>Project</th>
-              <th>Status</th>
-              <th>Priority</th>
-              <th>Updated</th>
-            </tr>
-          </thead>
-          <tbody id="my-tickets-body">
-            <tr><td colspan="6" class="muted">Loading...</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="hint" id="my-tickets-pagination-info" style="margin-top:0.9rem;display:none;">Page 1</div>
-      <div class="toolbar" id="my-tickets-pagination" style="display:none;">
-        <button type="button" class="btn-secondary" id="my-tickets-prev">Previous</button>
-        <button type="button" class="btn-secondary" id="my-tickets-next">Next</button>
       </div>
     </section>
 
@@ -1312,7 +1346,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'support-dashboard-state-v7';
+    const STORAGE_KEY = 'support-dashboard-state-v8';
 
     const appState = {
       refreshIntervalMs: 60000,
@@ -1325,7 +1359,7 @@
       },
       unassigned: { page: 1, pageSize: 5 },
       assigned: { page: 1, pageSize: 5 },
-      cusAll: { page: 1, pageSize: 25 },
+      cusAll: {},
       collab: { page: 1, pageSize: 10 },
       my: { page: 1, pageSize: 10 },
       shift: { page: 1, pageSize: 10, since: '' },
@@ -1836,11 +1870,11 @@
 
     function renderCusAll(items, mutedClusters = {}) {
       renderCusAll._lastItems = items;
-      const body = document.getElementById('cus-all-body');
+      const container = document.getElementById('cus-clusters-container');
       const sevEl = document.getElementById('cus-all-severity-summary');
 
       if (!items || !items.length) {
-        body.innerHTML = `<tr><td colspan="5"><div class="empty-state">No open CUS tickets right now.</div></td></tr>`;
+        container.innerHTML = `<div class="empty-state">No open CUS tickets right now.</div>`;
         if (sevEl) sevEl.textContent = '';
         return;
       }
@@ -1869,10 +1903,7 @@
         sevEl.innerHTML = `${items.length} — <span style="color:#ffb3ad">${critCount}C</span> · <span style="color:var(--warning)">${warnCount}W</span> · <span style="color:var(--accent)">${infoCount}I</span>`;
       }
 
-      // Muted clusters come from server (shared across team)
-      const muted = mutedClusters;
-
-      // Group by cluster
+      // Group by cluster (items already sorted by created DESC from server)
       const clusterGroups = new Map();
       items.forEach(item => {
         const cluster = extractCusCluster(item.summary);
@@ -1881,97 +1912,84 @@
       });
 
       // Sort: clusters with new items first, then by count desc
-      const sortedClusters = [...clusterGroups.entries()].sort(([, aItems], [, bItems]) => {
-        const aHasNew = aItems.some(i => newItems.some(n => n.key === i.key));
-        const bHasNew = bItems.some(i => newItems.some(n => n.key === i.key));
+      const sortedClusters = [...clusterGroups.entries()].sort(([, aI], [, bI]) => {
+        const aHasNew = aI.some(i => newItems.some(n => n.key === i.key));
+        const bHasNew = bI.some(i => newItems.some(n => n.key === i.key));
         if (aHasNew !== bHasNew) return aHasNew ? -1 : 1;
-        return bItems.length - aItems.length;
+        return bI.length - aI.length;
       });
 
-      const rows = [];
-      sortedClusters.forEach(([cluster, clusterItems]) => {
+      const cards = sortedClusters.map(([cluster, clusterItems]) => {
         const hasNew = clusterItems.some(i => newItems.some(n => n.key === i.key));
-        const muteEntry = muted[cluster];
+        const muteEntry = mutedClusters[cluster];
         const isMuted = muteEntry && Date.now() < muteEntry.expiresAt;
         const muteRemainingMins = isMuted ? Math.ceil((muteEntry.expiresAt - Date.now()) / 60000) : 0;
         const mutedBy = isMuted && muteEntry.mutedBy ? muteEntry.mutedBy.split('@')[0] : '';
 
-        rows.push(`
-          <tr class="cluster-group-header">
-            <td colspan="5">
-              ${escapeHtml(cluster)}
+        // Per cluster: show last 5 most recent (items already in created DESC order)
+        const SHOW = 5;
+        const displayItems = clusterItems.slice(0, SHOW);
+        const extra = clusterItems.length - displayItems.length;
+
+        const headerClustSev = (() => {
+          const c = clusterItems.filter(i => (i.severity || detectCusSeverity(i.summary)) === 'critical').length;
+          const w = clusterItems.filter(i => (i.severity || detectCusSeverity(i.summary)) === 'warning').length;
+          const inf = clusterItems.filter(i => (i.severity || detectCusSeverity(i.summary)) === 'info').length;
+          return `<span style="color:#ffb3ad">${c}C</span> · <span style="color:var(--warning)">${w}W</span> · <span style="color:var(--accent)">${inf}I</span>`;
+        })();
+
+        const ticketRows = isMuted ? '' : displayItems.map(item => {
+          const severity = item.severity || detectCusSeverity(item.summary);
+          const severityLabel = severity === 'critical' ? 'C' : severity === 'warning' ? 'W' : 'I';
+          const isNew = newItems.some(n => n.key === item.key);
+          const cls = isNew ? 'age-new' : ageClass(item.createdRaw);
+          const aType = extractAlertType(item.summary);
+          let displaySummary;
+          if (aType) {
+            const rest = item.summary
+              .replace(/\[Prometheus\]:\s*/i, '')
+              .replace(aType, '')
+              .replace(/^[\s\-–]+/, '')
+              .substring(0, 80);
+            displaySummary = `<strong>${escapeHtml(aType)}</strong>${rest ? `<span style="color:var(--text-muted)"> — ${escapeHtml(rest)}</span>` : ''}`;
+          } else {
+            displaySummary = escapeHtml(item.summary.substring(0, 90));
+          }
+          return `
+            <tr class="${cls}" data-key="${escapeHtml(item.key)}">
+              <td class="nowrap">
+                <div class="key-cell">
+                  <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.key)}</a>
+                  <button type="button" class="copy-btn" onclick="copyKey(this,'${escapeHtml(item.key)}')" title="Copy key">⎘</button>
+                  <button type="button" class="take-btn" onclick="takeTicket(this,'${escapeHtml(item.key)}',loadCusAll)" title="Assign to me">Take</button>
+                </div>
+              </td>
+              <td>${displaySummary}</td>
+              <td><span class="severity-pill ${severity}" title="${escapeHtml(severity)}">${escapeHtml(severityLabel)}</span></td>
+              <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
+              <td class="nowrap" style="color:var(--text-muted);">${escapeHtml(ageText(item.createdRaw))}</td>
+            </tr>`;
+        }).join('');
+
+        const moreRow = (!isMuted && extra > 0)
+          ? `<div class="cus-cluster-more">+${extra} more ticket${extra > 1 ? 's' : ''} — <a href="#" onclick="return false;" style="color:var(--accent);">Open in Jira</a></div>`
+          : '';
+
+        return `
+          <div class="cus-cluster-card">
+            <div class="cus-cluster-header">
+              <span class="cus-cluster-name">${escapeHtml(cluster)}</span>
               <span class="cluster-count">${clusterItems.length}</span>
-              ${hasNew && !isMuted ? `<span class="new-badge" style="margin-left:0.5rem;font-size:0.72rem;">new</span>` : ''}
+              <span style="font-size:0.75rem;color:var(--text-muted);">${headerClustSev}</span>
+              ${hasNew && !isMuted ? `<span class="new-badge" style="font-size:0.72rem;">new</span>` : ''}
               ${isMuted ? `<span class="muted-cluster-badge">muted by ${escapeHtml(mutedBy || '?')} · ${muteRemainingMins}m</span>` : ''}
               <button type="button" class="mute-cluster-btn" data-cluster="${escapeHtml(cluster)}">${isMuted ? 'Unmute' : 'Mute 30m'}</button>
-            </td>
-          </tr>
-        `);
-
-        if (isMuted) return;
-
-        // Within cluster, group by alert type
-        const alertGroups = new Map();
-        clusterItems.forEach(item => {
-          const aType = extractAlertType(item.summary) || 'Other';
-          if (!alertGroups.has(aType)) alertGroups.set(aType, []);
-          alertGroups.get(aType).push(item);
-        });
-
-        const showSubheader = alertGroups.size > 1;
-
-        [...alertGroups.entries()].forEach(([alertType, alertItems]) => {
-          if (showSubheader) {
-            rows.push(`
-              <tr class="alert-type-subheader">
-                <td colspan="5">
-                  ${escapeHtml(alertType)}<span class="alert-type-count">${alertItems.length}</span>
-                </td>
-              </tr>
-            `);
-          }
-
-          alertItems.forEach(item => {
-            const severity = item.severity || detectCusSeverity(item.summary);
-            const severityLabel = severity === 'critical' ? 'C' : severity === 'warning' ? 'W' : severity === 'info' ? 'I' : '-';
-            const isNew = newItems.some(n => n.key === item.key);
-            const cls = isNew ? 'age-new' : ageClass(item.createdRaw);
-
-            const aType = extractAlertType(item.summary);
-            let displaySummary;
-            if (aType) {
-              const rest = item.summary
-                .replace(/\[Prometheus\]:\s*/i, '')
-                .replace(aType, '')
-                .replace(/^[\s\-–]+/, '')
-                .substring(0, 90);
-              displaySummary = showSubheader
-                ? `<span style="color:var(--text-muted)">${escapeHtml(rest || aType)}</span>`
-                : `<span style="font-weight:700;color:var(--text)">${escapeHtml(aType)}</span><span style="color:var(--text-muted)"> — ${escapeHtml(rest)}</span>`;
-            } else {
-              displaySummary = escapeHtml(item.summary.substring(0, 100));
-            }
-
-            rows.push(`
-              <tr class="${cls}" data-key="${escapeHtml(item.key)}">
-                <td class="nowrap">
-                  <div class="key-cell">
-                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.key)}</a>
-                    <button type="button" class="copy-btn" onclick="copyKey(this,'${escapeHtml(item.key)}')" title="Copy key">⎘</button>
-                    <button type="button" class="take-btn" onclick="takeTicket(this,'${escapeHtml(item.key)}',loadCusAll)" title="Assign to me">Take</button>
-                  </div>
-                </td>
-                <td>${displaySummary}</td>
-                <td><span class="severity-pill ${severity}" title="${escapeHtml(severity)}">${escapeHtml(severityLabel)}</span></td>
-                <td><span class="status-pill ${getStatusClass(item.status)}">${escapeHtml(item.status || '-')}</span></td>
-                <td class="nowrap" style="color:var(--text-muted);font-size:0.86rem;">${escapeHtml(ageText(item.createdRaw))}</td>
-              </tr>
-            `);
-          });
-        });
+            </div>
+            ${isMuted ? '' : `<div class="cus-cluster-tickets"><table><tbody>${ticketRows}</tbody></table></div>${moreRow}`}
+          </div>`;
       });
 
-      body.innerHTML = rows.join('');
+      container.innerHTML = cards.join('');
     }
 
     function renderCollab(items) {
@@ -2024,28 +2042,46 @@
     function renderMyTickets(data) {
       const body = document.getElementById('my-tickets-body');
       const countEl = document.getElementById('my-tickets-count');
-      const section = document.getElementById('my-tickets-section');
+
+      const totalEl = document.getElementById('my-stat-total');
+      const critEl = document.getElementById('my-stat-critical');
+      const inpEl = document.getElementById('my-stat-inprogress');
+      const userEl = document.getElementById('my-stat-user');
+      const jiraLink = document.getElementById('my-tickets-open-jira');
+
       if (!data.user) {
         body.innerHTML = `<tr><td colspan="6"><div class="empty-state">Available after OIDC login.</div></td></tr>`;
-        countEl.style.display = 'none';
+        if (countEl) countEl.style.display = 'none';
+        if (totalEl) totalEl.textContent = '-';
+        if (critEl) critEl.textContent = '-';
+        if (inpEl) inpEl.textContent = '-';
+        if (userEl) userEl.textContent = '-';
         return;
       }
-      if (!data.items || !data.items.length) {
-        body.innerHTML = `<tr><td colspan="6"><div class="empty-state">No open tickets assigned to you.</div></td></tr>`;
-        countEl.style.display = 'none';
-        return;
-      }
-
-      countEl.textContent = data.items.length;
-      countEl.style.display = '';
 
       const base = (appState._jiraBaseUrl || '').replace(/\/$/, '');
       const jql = `assignee = "${data.user}" AND statusCategory != Done ORDER BY updated DESC`;
-      const jiraLink = document.getElementById('my-tickets-open-jira');
       if (jiraLink && base) jiraLink.href = `${base}/issues/?jql=${encodeURIComponent(jql)}`;
 
+      // Fill stat cards
+      const total = typeof data.total === 'number' ? data.total : (data.items?.length ?? 0);
+      if (totalEl) totalEl.textContent = total;
+      if (critEl) critEl.textContent = data.stats?.criticalCount ?? '-';
+      if (inpEl) inpEl.textContent = data.stats?.inProgressCount ?? '-';
+      if (userEl) userEl.textContent = data.user.split('@')[0];
+
+      if (countEl) {
+        countEl.textContent = total;
+        countEl.style.display = total > 0 ? '' : 'none';
+      }
+
+      if (!data.items || !data.items.length) {
+        body.innerHTML = `<tr><td colspan="6"><div class="empty-state">No open tickets assigned to you.</div></td></tr>`;
+        return;
+      }
+
       body.innerHTML = data.items.map(item => `
-        <tr>
+        <tr class="${ageClass(item.updatedRaw || item.createdRaw)}">
           <td class="nowrap">
             <div class="key-cell">
               <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.key)}</a>
@@ -2243,13 +2279,10 @@
     async function loadCusAll() {
       clearSectionError('cus-all-error');
       try {
-        const q = buildQuery({
-          page: appState.cusAll.page,
-          pageSize: appState.cusAll.pageSize,
-          status: appState.filters.status
-        });
+        // Load all CUS tickets in one shot (no pagination); server cap is 200
+        const q = buildQuery({ page: 1, pageSize: 200, status: appState.filters.status });
         const data = await fetchJson(`/api/tickets/cus-all?${q}`);
-        // Client-side severity filter (fast, no extra server round-trip)
+        // Client-side severity filter
         let items = data.items || [];
         if (appState.filters.cusSeverity) {
           items = items.filter(i => {
@@ -2260,13 +2293,6 @@
         }
         renderCusAll(items, data.mutedClusters || {});
         _cusLastRefreshedMs = Date.now();
-        appState.cusAll.page = data.page ?? appState.cusAll.page;
-        appState.cusAll.pageSize = data.pageSize ?? appState.cusAll.pageSize;
-        document.getElementById('cus-all-pagination-info').textContent = `Page ${appState.cusAll.page}`;
-        document.getElementById('cus-all-prev').disabled = !data.hasPrev;
-        document.getElementById('cus-all-next').disabled = !data.hasNext;
-        document.getElementById('cus-all-pagination-info').style.display = '';
-        document.getElementById('cus-all-pagination').style.display = '';
       } catch (err) {
         showSectionError('cus-all-error', 'CUS tickets failed: ' + (err.message || 'error'));
       }
@@ -2420,7 +2446,7 @@
           const { key, assignee } = JSON.parse(e.data);
           prevUnassignedKeys.delete(key);
           document.querySelectorAll(
-            `#unassigned-body tr[data-key="${CSS.escape(key)}"], #cus-all-body tr[data-key="${CSS.escape(key)}"]`
+            `#unassigned-body tr[data-key="${CSS.escape(key)}"], #cus-clusters-container tr[data-key="${CSS.escape(key)}"]`
           ).forEach(r => r.remove());
           loadUnassigned();
           loadCusAll();
@@ -2583,19 +2609,6 @@
       await loadAssigned();
     });
 
-    // Pagination — CUS all
-    document.getElementById('cus-all-prev').addEventListener('click', async () => {
-      if (appState.cusAll.page <= 1) return;
-      appState.cusAll.page -= 1;
-      saveStoredState();
-      await loadCusAll();
-    });
-    document.getElementById('cus-all-next').addEventListener('click', async () => {
-      appState.cusAll.page += 1;
-      saveStoredState();
-      await loadCusAll();
-    });
-
     // Pagination — my tickets
     document.getElementById('my-tickets-prev').addEventListener('click', async () => {
       if (appState.my.page <= 1) return;
@@ -2658,7 +2671,7 @@
     });
 
     // Event delegation — CUS section (mute only; take uses inline onclick)
-    document.getElementById('cus-all-body').addEventListener('click', e => {
+    document.getElementById('cus-clusters-container').addEventListener('click', e => {
       const muteBtn = e.target.closest('.mute-cluster-btn');
       if (muteBtn) { toggleMuteCluster(muteBtn.dataset.cluster); return; }
     });

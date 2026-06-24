@@ -37,9 +37,116 @@
     }
 
     .app {
-      max-width: 1360px;
-      margin: 0 auto;
+      margin-left: 230px;
       padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ── Fixed sidebar ── */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 230px;
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1rem 0.75rem;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-logo {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      padding: 0.4rem 0.5rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar-section-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0.75rem 0.5rem 0.2rem;
+    }
+
+    .sidebar-link {
+      display: block;
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.86rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .sidebar-link:hover {
+      background: var(--surface-hover);
+      color: var(--accent);
+    }
+
+    .sidebar-empty {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 0.35rem 0.65rem;
+    }
+
+    /* ── Tabs ── */
+    .tab-nav {
+      display: flex;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      padding: 0.6rem 1.2rem;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px 6px 0 0;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--surface-hover); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* P1 badge */
+    .badge-p1 {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.08rem 0.38rem;
+      border-radius: 5px;
+      background: rgba(248,81,73,0.18);
+      color: var(--danger);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      margin-left: 0.35rem;
+      vertical-align: middle;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .app { margin-left: 0; }
     }
 
     h1 {
@@ -987,6 +1094,14 @@
   </style>
 </head>
 <body>
+  <aside class="sidebar">
+    <div class="sidebar-logo">Support</div>
+    <div class="sidebar-section-title">Main Dashboards</div>
+    <nav id="sidebar-dashboards"><span class="sidebar-empty">Loading…</span></nav>
+    <div class="sidebar-section-title">Internal Tools</div>
+    <nav id="sidebar-tools"><span class="sidebar-empty">Loading…</span></nav>
+  </aside>
+
   <div class="app">
     <h1 id="app-title">Support Dashboard</h1>
     <p class="subtitle">
@@ -1062,6 +1177,14 @@
 
     </div>
 
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="tickets">Tickets</button>
+      <button class="tab-btn" data-tab="stats">Stats</button>
+      <button class="tab-btn" data-tab="links">Quick Access</button>
+    </div>
+
+    <div id="tab-tickets" class="tab-panel active">
+
     <section>
       <h2>
         Summary
@@ -1081,7 +1204,7 @@
         </div>
 
         <div class="summary-card">
-          <div class="summary-label">CUS critical unassigned</div>
+          <div class="summary-label">CUS critical unassigned <span class="badge-p1">P1</span></div>
           <div class="summary-value" id="summary-cus">-</div>
           <div class="summary-subvalue">CUS critical tickets waiting pickup</div>
         </div>
@@ -1297,6 +1420,10 @@
       </div>
     </section>
 
+    </div><!-- /tab-tickets -->
+
+    <div id="tab-stats" class="tab-panel">
+
     <section id="stats-section">
       <h2>Quick stats</h2>
       <div id="stats-error" class="section-error" style="display:none;"></div>
@@ -1358,19 +1485,9 @@
       </div>
     </section>
 
-    <section>
-      <h2>Main dashboards</h2>
-      <div class="cards-grid" id="dashboards-grid">
-        <div class="empty-state">No dashboards configured yet.</div>
-      </div>
-    </section>
+    </div><!-- /tab-stats -->
 
-    <section>
-      <h2>Internal tools</h2>
-      <div class="cards-grid" id="tools-grid">
-        <div class="empty-state">No tools configured yet.</div>
-      </div>
-    </section>
+    <div id="tab-links" class="tab-panel">
 
     <section>
       <h2>Quick access</h2>
@@ -1378,6 +1495,8 @@
         <div class="empty-state">No quick links configured yet.</div>
       </div>
     </section>
+
+    </div><!-- /tab-links -->
 
     <section>
       <h2>Status</h2>
@@ -1836,6 +1955,7 @@
 
     function renderLinks(containerId, items, pillText) {
       const container = document.getElementById(containerId);
+      if (!container) return;
       if (!items || !items.length) {
         container.innerHTML = '<div class="empty-state">No items configured yet.</div>';
         return;
@@ -1847,6 +1967,20 @@
             <span class="pill">${escapeHtml(pillText)}</span>
           </div>
           <p>${escapeHtml(item.description || '')}</p>
+        </a>
+      `).join('');
+    }
+
+    function renderSidebarLinks(navId, items) {
+      const nav = document.getElementById(navId);
+      if (!nav) return;
+      if (!items || !items.length) {
+        nav.innerHTML = '<span class="sidebar-empty">None configured</span>';
+        return;
+      }
+      nav.innerHTML = items.map(item => `
+        <a class="sidebar-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(item.title)}">
+          ${escapeHtml(item.title)}
         </a>
       `).join('');
     }
@@ -2485,8 +2619,8 @@
         document.getElementById('app-title').textContent = appState._appTitle;
         appState.refreshIntervalMs = config.refreshIntervalMs || 60000;
         applyFiltersToUi(config);
-        renderLinks('dashboards-grid', config.dashboards || [], 'Dashboard');
-        renderLinks('tools-grid', config.tools || [], 'Tool');
+        renderSidebarLinks('sidebar-dashboards', config.dashboards || []);
+        renderSidebarLinks('sidebar-tools', config.tools || []);
         renderLinks('quick-links-grid', config.quickLinks || [], 'Shortcut');
 
         const meta = await fetchJson('/api/meta');
@@ -2602,18 +2736,21 @@
       pageSizeEl.value = storedPageSize;
     }
 
-    // Quick Stats — lazy-load: only fetch when user scrolls the section into view
-    const statsSection = document.getElementById('stats-section');
-    if (statsSection && 'IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting && !_statsEverSeen) {
-          _statsEverSeen = true;
-          loadStats();
-        }
-      }, { threshold: 0.1 }).observe(statsSection);
-    } else {
-      _statsEverSeen = true; // fallback: load on first dashboard refresh
+    // Quick Stats — lazy-load on first Stats tab activation (hidden panel won't intersect viewport)
+    function setupTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + target));
+          if (target === 'stats' && !_statsEverSeen) {
+            _statsEverSeen = true;
+            loadStats();
+          }
+        });
+      });
     }
+    setupTabs();
 
     // CUS "hace Ns" — update label every 3s
     setInterval(() => {
